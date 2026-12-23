@@ -53,7 +53,7 @@ try {
     }
 
     Write-Host "`n[1/3] Nettoyage du Disque $DiskNum (diskpart clean)..." -ForegroundColor Cyan
-    $dpFile = Join-Path $env:TEMP "quickos-clean-usb.txt"
+    $dpFile = Join-Path $env:TEMP "veloceos-clean-usb.txt"
     @(
         "select disk $DiskNum"
         "attributes disk clear readonly"
@@ -72,7 +72,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-public static class QuickOsRawWriter3 {
+public static class VeloceOsRawWriter3 {
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern SafeFileHandle CreateFile(
         string lpFileName,
@@ -148,7 +148,7 @@ public static class QuickOsRawWriter3 {
 }
 "@
 
-    [QuickOsRawWriter3]::WriteIso($IsoPath, $DiskNum)
+    [VeloceOsRawWriter3]::WriteIso($IsoPath, $DiskNum)
 
     Write-Host "`n[3/3] Rafraichissement des partitions..." -ForegroundColor Cyan
     Update-Disk -Number $DiskNum -ErrorAction SilentlyContinue

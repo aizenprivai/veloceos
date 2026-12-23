@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# VeloceOS 6.0 — AETHER Unified Master CLI (`veloce`, aliased as `quick` & `soothe`)
+# VeloceOS 6.0 — AETHER Unified Master CLI
 # Supports built-in OS, Hardware, Network, Disk, Package, AI & Desktop commands
-# + user plugins in ~/.config/veloce/commands/<name> (and ~/.config/quick/commands/)
+# + user plugins in ~/.config/veloce/commands/<name>
 # =============================================================================
 set -euo pipefail
 
 USER_CMDS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/veloce/commands"
-LEGACY_CMDS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quick/commands"
 
 # Load centralized AETHER 3-color shell tokens
 if [ -f /usr/share/veloceos/aether-tokens.sh ]; then
@@ -62,7 +61,7 @@ print_help() {
     printf "  %-18s %s\n" "new-cmd <name>"    "Scaffold your own custom 'veloce <name>' command"
     printf "  %-18s %s\n" "list-cmds"         "List your personal commands in ~/.config/veloce/commands/"
 
-    for dir in "$USER_CMDS_DIR" "$LEGACY_CMDS_DIR"; do
+    for dir in "$USER_CMDS_DIR"; do
         if [ -d "$dir" ]; then
             local found=0 f base desc
             for f in "$dir"/*; do
@@ -72,7 +71,7 @@ print_help() {
                     found=1
                 fi
                 base="$(basename "$f")"
-                desc="$(grep -m1 -E '^# (VELOCE|QUICK)_DESC:' "$f" 2>/dev/null | sed 's/^# [A-Z]*_DESC:[[:space:]]*//' || true)"
+                desc="$(grep -m1 '^# VELOCE_DESC:' "$f" 2>/dev/null | sed 's/^# VELOCE_DESC:[[:space:]]*//' || true)"
                 printf "  %-18s %s\n" "$base" "${desc:-Custom user command}"
             done
         fi
@@ -227,7 +226,7 @@ case "$CMD" in
     new-cmd)              exec /usr/local/bin/quick-new-cmd "$@" ;;
     list-cmds)
         found=0
-        for d in "$USER_CMDS_DIR" "$LEGACY_CMDS_DIR"; do
+        for d in "$USER_CMDS_DIR"; do
             if [ -d "$d" ] && [ -n "$(ls -A "$d" 2>/dev/null)" ]; then
                 ls -1 "$d"
                 found=1
@@ -240,7 +239,6 @@ case "$CMD" in
     *)
         if [[ "$CMD" =~ ^[a-zA-Z0-9._-]+$ ]]; then
             if [ -x "${USER_CMDS_DIR}/${CMD}" ]; then exec "${USER_CMDS_DIR}/${CMD}" "$@"; fi
-            if [ -x "${LEGACY_CMDS_DIR}/${CMD}" ]; then exec "${LEGACY_CMDS_DIR}/${CMD}" "$@"; fi
         fi
         printf "%bveloce:%b commande inconnue '%s'. Lance 'veloce help' ou 'veloce new-cmd %s'.\n" \
             "$AETHER_SCARLET" "$AETHER_RESET" "$CMD" "$CMD" >&2
