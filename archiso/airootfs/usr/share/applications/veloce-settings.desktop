@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Paramètres VeloceOS
+Comment=Écran, Clavier, Énergie, Snapshots Btrfs et thème AETHER
+Exec=/usr/local/bin/veloce-settings
+Icon=veloceos
+Terminal=false
+Categories=Settings;System;

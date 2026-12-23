@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Raccourcis VeloceOS
-Comment=Aide-mémoire des raccourcis clavier Hyprland & CLI
-Exec=/usr/local/bin/quick-cheatsheet --from-menu
-Icon=preferences-desktop-keyboard-shortcuts
-Terminal=false
-Categories=Utility;

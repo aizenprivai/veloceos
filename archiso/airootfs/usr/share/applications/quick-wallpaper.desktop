@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Fonds d'écran VeloceOS
-Comment=Galerie visuelle 2x2 de fonds d'écran
-Exec=/usr/local/bin/quick-wallpaper --from-menu
-Icon=preferences-desktop-wallpaper
-Terminal=false
-Categories=Settings;

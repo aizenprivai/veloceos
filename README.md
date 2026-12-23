@@ -6,9 +6,8 @@
 
 **VeloceOS** is an AI-first, crash-proof **Arch Linux** daily driver with its own visual identity, **AETHER**: a strict three-colour system (**Egyptian Blue**, **Stone Blue**, **Scarlet Red**), the **Orbital Wing** emblem, a kinetic Hyprland 0.57+ (Lua) desktop, and a unified `veloce` command suite.
 
-Website: **https://aizenprivai.github.io/sootheos/**
+Website: **https://aizenprivai.github.io/veloceos/**
 
-> VeloceOS was previously called QuickOS (and, before that, SootheOS). The `quick` and `soothe` commands remain as aliases of `veloce`, and existing `~/.config/quick/` data is still read.
 
 ## Highlights
 
@@ -44,7 +43,7 @@ Website: **https://aizenprivai.github.io/sootheos/**
 - `archiso/` — the archiso profile (`profiledef.sh`, `packages.x86_64`, `pacman.conf`, `grub/`, `syslinux/`, `airootfs/`).
 - `archiso/airootfs/usr/share/veloceos/` — logo, ASCII art, AETHER tokens, shared GTK stylesheet.
 - `archiso/airootfs/usr/share/plymouth/themes/veloce-aether/` — boot animation.
-- `archiso/airootfs/usr/local/bin/` — `veloce` CLI, desktop tools, and the offline installer (`quick-install*` binaries keep their legacy names for compatibility).
+- `archiso/airootfs/usr/local/bin/` — `veloce` CLI, desktop tools, and the offline installer (installer components).
 - `flash-veloceos-usb.ps1` / `test-veloceos-qemu.ps1` — Windows helpers to flash a USB stick and test in QEMU.
 - `.github/workflows/` — CI (ShellCheck, Python, Lua, `.desktop`, JSON/XML, Plymouth, Hyprland IPC) and GitHub Pages deployment.
 
@@ -53,8 +52,8 @@ Website: **https://aizenprivai.github.io/sootheos/**
 ```bash
 # Native Arch Linux
 sudo pacman -S --needed archiso grub libisoburn dosfstools squashfs-tools git
-git clone https://github.com/aizenprivai/sootheos.git
-cd sootheos
+git clone https://github.com/aizenprivai/veloceos.git
+cd veloceos
 sudo ./build.sh
 
 # Any Linux / WSL2 host
@@ -63,7 +62,7 @@ sudo ./build.sh
 
 Output: `out/veloceos-aether-6.0-x86_64.iso` and its `.sha256`.
 
-Optional environment variables: `VELOCEOS_PACMAN_CACHE` (persistent package cache), `VELOCEOS_WORK_DIR`, `VELOCEOS_OUT_DIR`. The older `QUICKOS_*` names are still honoured.
+Optional environment variables: `VELOCEOS_PACMAN_CACHE` (persistent package cache), `VELOCEOS_WORK_DIR`, `VELOCEOS_OUT_DIR`. 
 
 ## Flash to USB
 

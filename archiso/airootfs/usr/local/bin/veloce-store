@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""VeloceOS 6.0 — Hardened App, AI & Gaming Store (`veloce store`)
+Zero shell interpolation, shared Nordic Obsidian CSS, source badges & installed-state detection.
+"""
+import os
+import re
+import subprocess
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk  # noqa: E402
+
+SHARED_CSS = "/usr/share/veloceos/gtk-apps.css"
+PKG_RE = re.compile(r"^[a-z0-9@._+-]{1,80}$")
+
+CATALOG = [
+    ("Google Antigravity", "Plateforme multi-agents IA officielle Google (AUR binaire)", "cmd", "/usr/local/bin/veloce-ai install-agy"),
+    ("VeloceOS AI Hub", "Antigravity, Claude Code, Gemini CLI, Codex & Ollama", "cmd", "/usr/local/bin/veloce-ai"),
+    ("Microsoft VS Code", "Édition officielle Microsoft via paru (visual-studio-code-bin)", "aur", "visual-studio-code-bin"),
+    ("Open WebUI", "Interface web locale pour Ollama sur http://127.0.0.1:8080", "cmd", "/usr/local/bin/veloce-llm webui start"),
+    ("Steam", "Plateforme gaming & Proton (multilib prêt)", "pacman", "steam"),
+    ("Obsidian", "Base de connaissances Markdown locale", "flatpak", "md.obsidian.Obsidian"),
+    ("Discord", "Chat vocal & communautés", "pacman", "discord"),
+    ("Chromium", "Navigateur open-source rapide", "pacman", "chromium"),
+    ("Zen Browser", "Navigateur moderne axé productivité", "flatpak", "app.zen_browser.zen"),
+    ("GIMP", "Édition d'images avancée", "pacman", "gimp"),
+    ("OBS Studio", "Enregistrement & streaming Wayland", "pacman", "obs-studio"),
+    ("LibreOffice Fresh", "Suite bureautique complète", "pacman", "libreoffice-fresh"),
+    ("Spotify", "Streaming musical", "flatpak", "com.spotify.Client"),
+    ("NVIDIA Container Toolkit", "GPU passthrough CUDA dans Docker pour l'IA", "pacman", "nvidia-container-toolkit"),
+]
+
+SOURCE_LABELS = {
+    "cmd": "VeloceOS",
+    "pacman": "pacman",
+    "aur": "AUR",
+    "flatpak": "Flathub",
+}
+
+
+def load_theme():
+    p = Gtk.CssProvider()
+    if os.path.isfile(SHARED_CSS):
+        p.load_from_path(SHARED_CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+
+def get_installed_sets():
+    pac = set()
+    p = subprocess.run(["pacman", "-Qq"], capture_output=True, text=True)
+    if p.returncode == 0:
+        pac = set(p.stdout.splitlines())
+    fp = set()
+    p2 = subprocess.run(["flatpak", "list", "--app", "--columns=application"], capture_output=True, text=True)
+    if p2.returncode == 0:
+        fp = set(line.strip() for line in p2.stdout.splitlines() if line.strip())
+    return pac, fp
+
+
+class StoreWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Boutique VeloceOS 6.0 — AETHER")
+        self.set_default_size(780, 600)
+        self.set_position(Gtk.WindowPosition.CENTER)
+
+        hb = Gtk.HeaderBar()
+        hb.set_show_close_button(True)
+        hb.set_title("Boutique VeloceOS")
+        hb.set_subtitle("Pacman · AUR (paru) · Flathub · Outils IA")
+        self.set_titlebar(hb)
+
+        self.installed_pac, self.installed_fp = get_installed_sets()
+
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        main.set_margin_top(14)
+        main.set_margin_bottom(16)
+        main.set_margin_start(18)
+        main.set_margin_end(18)
+        self.add(main)
+
+        self.search = Gtk.Entry()
+        self.search.set_placeholder_text("Rechercher une application ou un paquet pacman (ex : blender, rust, go)…")
+        self.search.connect("changed", self.refresh)
+        main.pack_start(self.search, False, False, 0)
+
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_vexpand(True)
+        main.pack_start(scroll, True, True, 0)
+
+        self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        scroll.add(self.list_box)
+
+        self.refresh()
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def is_installed(self, kind: str, pkg: str) -> bool:
+        if kind in ("pacman", "aur"):
+            return pkg in self.installed_pac
+        if kind == "flatpak":
+            return pkg in self.installed_fp
+        return False
+
+    def refresh(self, *_):
+        for c in self.list_box.get_children():
+            self.list_box.remove(c)
+        q = self.search.get_text().strip().lower()
+        matches = [item for item in CATALOG if not q or q in item[0].lower() or q in item[1].lower() or q in item[3].lower()]
+        for name, desc, kind, pkg in matches:
+            self.add_card(name, desc, kind, pkg)
+        if q and not matches:
+            if PKG_RE.match(q):
+                self.add_card(f"Installer {q}", f"sudo pacman -S --needed {q}", "pacman", q)
+            else:
+                empty = Gtk.Label(label="Aucun résultat. Saisissez un nom de paquet pacman valide (lettres, chiffres, -, _, .).")
+                empty.get_style_context().add_class("muted")
+                empty.set_margin_top(24)
+                self.list_box.pack_start(empty, False, False, 0)
+        self.list_box.show_all()
+
+    def add_card(self, name, desc, kind, pkg):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        row.get_style_context().add_class("card")
+
+        txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        l1 = Gtk.Label(label=name)
+        l1.get_style_context().add_class("app-title")
+        l1.set_halign(Gtk.Align.START)
+        top.pack_start(l1, False, False, 0)
+
+        badge = Gtk.Label(label=SOURCE_LABELS.get(kind, kind))
+        badge.get_style_context().add_class("source-badge")
+        top.pack_start(badge, False, False, 0)
+
+        installed = self.is_installed(kind, pkg)
+        if installed:
+            inst_b = Gtk.Label(label="Installé")
+            inst_b.get_style_context().add_class("installed-badge")
+            top.pack_start(inst_b, False, False, 0)
+
+        l2 = Gtk.Label(label=desc)
+        l2.get_style_context().add_class("app-desc")
+        l2.set_halign(Gtk.Align.START)
+        txt.pack_start(top, False, False, 0)
+        txt.pack_start(l2, False, False, 0)
+        row.pack_start(txt, True, True, 0)
+
+        btn_lbl = "Ouvrir" if kind == "cmd" else ("Réinstaller" if installed else "Installer")
+        btn = Gtk.Button(label=btn_lbl)
+        if kind == "cmd":
+            btn.get_style_context().add_class("accent")
+        btn.set_valign(Gtk.Align.CENTER)
+        btn.connect("clicked", lambda _b, k=kind, p=pkg, n=name: self.install(k, p, n))
+        row.pack_end(btn, False, False, 0)
+        self.list_box.pack_start(row, False, False, 0)
+
+    def install(self, kind, pkg, name):
+        if kind == "cmd":
+            cmd = ["kitty", "-e", *pkg.split()]
+        elif kind == "flatpak":
+            cmd = [
+                "kitty", "--hold", "-e", "bash", "-c",
+                'printf "=== Installation de %s (Flathub) ===\\n" "$1"; flatpak install -y flathub -- "$2" && echo "Terminé ! Tu peux fermer cette fenêtre."',
+                "_", name, pkg,
+            ]
+        elif kind == "aur":
+            cmd = [
+                "kitty", "--hold", "-e", "bash", "-c",
+                'printf "=== Installation de %s (AUR) ===\\n" "$1"; if ! command -v paru >/dev/null 2>&1; then /usr/local/bin/veloce-ai install-paru || exit 1; fi; paru -S --needed -- "$2" && echo "Terminé !"',
+                "_", name, pkg,
+            ]
+        else:
+            if not PKG_RE.match(pkg):
+                return
+            cmd = [
+                "kitty", "--hold", "-e", "bash", "-c",
+                'printf "=== Installation de %s (pacman) ===\\n" "$1"; sudo pacman -Sy --needed -- "$2" && echo "Terminé ! Tu peux fermer cette fenêtre."',
+                "_", name, pkg,
+            ]
+        subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    load_theme()
+    StoreWindow()
+    Gtk.main()

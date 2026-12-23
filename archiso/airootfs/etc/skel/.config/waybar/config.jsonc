@@ -28,7 +28,7 @@
     "path": "/usr/share/veloceos/logo-24.png",
     "size": 20,
     "tooltip-format": "VeloceOS — AETHER Launcher (Super)",
-    "on-click": "/usr/local/bin/quick-launcher",
+    "on-click": "/usr/local/bin/veloce-launcher",
     "on-click-right": "/usr/local/bin/veloce-about"
   },
   "hyprland/workspaces": {
@@ -51,27 +51,27 @@
     "tooltip-format": "<tt>{:%A %d %B %Y}\n\n{calendar}</tt>"
   },
   "custom/ai": {
-    "exec": "/usr/local/bin/quick-waybar-ai",
+    "exec": "/usr/local/bin/veloce-waybar-ai",
     "return-type": "json",
     "interval": 10,
     "signal": 11,
-    "on-click": "/usr/local/bin/quick-ai-scratchpad",
-    "on-click-right": "/usr/local/bin/quick-llm toggle"
+    "on-click": "/usr/local/bin/veloce-ai-scratchpad",
+    "on-click-right": "/usr/local/bin/veloce-llm toggle"
   },
   "custom/gamemode": {
-    "exec": "/usr/local/bin/quick-gamemode status-quiet",
+    "exec": "/usr/local/bin/veloce-gamemode status-quiet",
     "return-type": "json",
     "hide-empty-text": true,
     "interval": 15,
     "signal": 10,
-    "on-click": "/usr/local/bin/quick-gamemode toggle"
+    "on-click": "/usr/local/bin/veloce-gamemode toggle"
   },
   "network": {
     "format-wifi": "󰖩 {essid}",
     "format-ethernet": "󰈀 ETH",
     "format-disconnected": "󰖪 OFF",
     "max-length": 14,
-    "on-click": "/usr/local/bin/quick-wifi"
+    "on-click": "/usr/local/bin/veloce-wifi"
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
@@ -93,6 +93,6 @@
   "custom/power": {
     "format": "󰐥",
     "tooltip-format": "Alimentation VeloceOS (Super+Escape)",
-    "on-click": "/usr/local/bin/quick-powermenu"
+    "on-click": "/usr/local/bin/veloce-powermenu"
   }
 }

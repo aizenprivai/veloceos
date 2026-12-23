@@ -22,8 +22,8 @@ ID=veloceos
 ID_LIKE=arch
 BUILD_ID=6.0-aether
 ANSI_COLOR="38;2;16;52;166"
-HOME_URL="https://aizenprivai.github.io/sootheos/"
-DOCUMENTATION_URL="https://github.com/aizenprivai/sootheos"
+HOME_URL="https://aizenprivai.github.io/veloceos/"
+DOCUMENTATION_URL="https://github.com/aizenprivai/veloceos"
 LOGO=veloceos
 EOF
 
@@ -58,23 +58,17 @@ passwd -d live >>"$BUILD_LOG" 2>&1
 cp -a /etc/skel/. /home/live/
 chown -R live:live /home/live
 
-# Live-only passwordless sudo (strictly deleted on PC install by quick-install-engine)
-cat > /etc/sudoers.d/quick-live <<'EOF'
+# Live-only passwordless sudo (strictly deleted by the PC installer)
+cat > /etc/sudoers.d/veloceos-live <<'EOF'
 live ALL=(ALL:ALL) NOPASSWD: ALL
 EOF
-chmod 0440 /etc/sudoers.d/quick-live
+chmod 0440 /etc/sudoers.d/veloceos-live
 
 # Standard wheel sudo for installed systems
 cat > /etc/sudoers.d/10-wheel <<'EOF'
 %wheel ALL=(ALL:ALL) ALL
 EOF
 chmod 0440 /etc/sudoers.d/10-wheel
-
-# 4. Backwards-compatible CLI symlinks: 'quick' & 'soothe' -> 'veloce'
-if [ -x /usr/local/bin/veloce ]; then
-    ln -sf /usr/local/bin/veloce /usr/local/bin/quick
-    ln -sf /usr/local/bin/veloce /usr/local/bin/soothe
-fi
 
 # 5. Theme fallback detection (prefers Orchis-Dark / Bibata-Modern-Ice if present, else adw-gtk3-dark)
 GTK_PICK="adw-gtk3-dark"
@@ -83,9 +77,9 @@ if [ -d /usr/share/themes/Orchis-Dark ]; then
 fi
 for f in /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settings.ini \
          /home/live/.config/gtk-3.0/settings.ini /home/live/.config/gtk-4.0/settings.ini \
-         /usr/local/bin/quick-session; do
+         /usr/local/bin/veloce-session; do
     if [ -f "$f" ]; then
-        sed -i "s/__QUICKOS_GTK_THEME__/${GTK_PICK}/g" "$f"
+        sed -i "s/__VELOCEOS_GTK_THEME__/${GTK_PICK}/g" "$f"
     fi
 done
 
@@ -97,9 +91,9 @@ for f in /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settin
          /home/live/.config/gtk-3.0/settings.ini /home/live/.config/gtk-4.0/settings.ini \
          /etc/skel/.config/hypr/hyprland.lua /home/live/.config/hypr/hyprland.lua \
          /etc/skel/.config/labwc/environment /home/live/.config/labwc/environment \
-         /usr/local/bin/quick-session; do
+         /usr/local/bin/veloce-session; do
     if [ -f "$f" ]; then
-        sed -i "s/__QUICKOS_CURSOR_THEME__/${CURSOR_PICK}/g" "$f"
+        sed -i "s/__VELOCEOS_CURSOR_THEME__/${CURSOR_PICK}/g" "$f"
     fi
 done
 
@@ -129,7 +123,7 @@ for svc in \
     systemd-timesyncd.service \
     docker.socket \
     pacman-init.service \
-    quickos-live-record.service \
+    veloceos-live-record.service \
     paccache.timer; do
     run_logged "enable ${svc}" systemctl enable "$svc"
 done

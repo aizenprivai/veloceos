@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# VeloceOS 6.0 — Live & Persistent Keyboard Layout Switcher (`veloce keymap <layout> [variant]`)
+# Uses Hyprland 0.57+ Lua `hyprctl eval 'hl.config(...)'` (clears empty variant reliably)
+# and updates hyprland.lua, labwc/environment, and optionally /etc/vconsole.conf.
+set -euo pipefail
+
+LAYOUT="${1:-}"
+VARIANT="${2:-}"
+
+if [ -z "$LAYOUT" ]; then
+    echo "Usage: veloce keymap <layout> [variant]"
+    echo "Exemples: veloce keymap fr | veloce keymap us | veloce keymap ch fr | veloce keymap ca fr"
+    exit 1
+fi
+
+if ! [[ "$LAYOUT" =~ ^[a-z]{2,4}$ ]]; then
+    echo "Erreur : layout invalide '${LAYOUT}'" >&2
+    exit 1
+fi
+if [ -n "$VARIANT" ] && ! [[ "$VARIANT" =~ ^[a-z0-9_-]{1,24}$ ]]; then
+    echo "Erreur : variant invalide '${VARIANT}'" >&2
+    exit 1
+fi
+
+# 1. Persist in ~/.config/hypr/hyprland.lua
+HL_CFG="$HOME/.config/hypr/hyprland.lua"
+if [ -f "$HL_CFG" ]; then
+    sed -i -E "s|(kb_layout[[:space:]]*=[[:space:]]*)\"[^\"]*\"|\1\"${LAYOUT}\"|" "$HL_CFG"
+    sed -i -E "s|(kb_variant[[:space:]]*=[[:space:]]*)\"[^\"]*\"|\1\"${VARIANT}\"|" "$HL_CFG"
+fi
+
+# 2. Persist in ~/.config/labwc/environment
+LAB_ENV="$HOME/.config/labwc/environment"
+if [ -f "$LAB_ENV" ]; then
+    sed -i -E "s|^XKB_DEFAULT_LAYOUT=.*|XKB_DEFAULT_LAYOUT=${LAYOUT}|" "$LAB_ENV"
+    sed -i -E "s|^XKB_DEFAULT_VARIANT=.*|XKB_DEFAULT_VARIANT=${VARIANT}|" "$LAB_ENV"
+fi
+
+# 3. Apply live in Hyprland 0.57+ via Lua eval (works cleanly even when clearing variant to "")
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
+    hyprctl eval "hl.config({ input = { kb_layout = \"${LAYOUT}\", kb_variant = \"${VARIANT}\" } })" >/dev/null 2>&1 || \
+        hyprctl reload >/dev/null 2>&1 || true
+fi
+
+# 4. Notify user
+if command -v notify-send >/dev/null 2>&1; then
+    LABEL="${LAYOUT^^}${VARIANT:+ ($VARIANT)}"
+    notify-send -t 2800 "Clavier mis a jour" "Disposition activee : ${LABEL}" 2>/dev/null || true
+fi
+echo "✓ Clavier configure : ${LAYOUT}${VARIANT:+ (${VARIANT})}"

@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# VeloceOS 6.0 — AETHER Unified Master CLI (`veloce`, aliased as `quick` & `soothe`)
+# VeloceOS 6.0 — AETHER Unified Master CLI
 # Supports built-in OS, Hardware, Network, Disk, Package, AI & Desktop commands
-# + user plugins in ~/.config/veloce/commands/<name> (and ~/.config/quick/commands/)
+# + user plugins in ~/.config/veloce/commands/<name>
 # =============================================================================
 set -euo pipefail
 
 USER_CMDS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/veloce/commands"
-LEGACY_CMDS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quick/commands"
 
 # Load centralized AETHER 3-color shell tokens
 if [ -f /usr/share/veloceos/aether-tokens.sh ]; then
@@ -62,7 +61,7 @@ print_help() {
     printf "  %-18s %s\n" "new-cmd <name>"    "Scaffold your own custom 'veloce <name>' command"
     printf "  %-18s %s\n" "list-cmds"         "List your personal commands in ~/.config/veloce/commands/"
 
-    for dir in "$USER_CMDS_DIR" "$LEGACY_CMDS_DIR"; do
+    for dir in "$USER_CMDS_DIR"; do
         if [ -d "$dir" ]; then
             local found=0 f base desc
             for f in "$dir"/*; do
@@ -72,7 +71,7 @@ print_help() {
                     found=1
                 fi
                 base="$(basename "$f")"
-                desc="$(grep -m1 -E '^# (VELOCE|QUICK)_DESC:' "$f" 2>/dev/null | sed 's/^# [A-Z]*_DESC:[[:space:]]*//' || true)"
+                desc="$(grep -m1 '^# VELOCE_DESC:' "$f" 2>/dev/null | sed 's/^# VELOCE_DESC:[[:space:]]*//' || true)"
                 printf "  %-18s %s\n" "$base" "${desc:-Custom user command}"
             done
         fi
@@ -173,8 +172,8 @@ run_agent() {
     local target="${1:-}"
     shift || true
     case "$target" in
-        agy|antigravity) exec /usr/local/bin/quick-ai launch-agy-full "$@" ;;
-        claude)          exec /usr/local/bin/quick-ai launch-claude-full "$@" ;;
+        agy|antigravity) exec /usr/local/bin/veloce-ai launch-agy-full "$@" ;;
+        claude)          exec /usr/local/bin/veloce-ai launch-claude-full "$@" ;;
         code|vscode)     exec code "$@" ;;
         gemini)
             command -v gemini >/dev/null 2>&1 && exec gemini "$@"
@@ -195,7 +194,7 @@ fi
 case "$CMD" in
     help|-h|--help)       print_help ;;
     version|-v|--version) echo "VeloceOS 6.0 — AETHER (Arch Linux)" ;;
-    info|fetch)           exec /usr/local/bin/quick-info "$@" ;;
+    info|fetch)           exec /usr/local/bin/veloce-info "$@" ;;
     about)                exec /usr/local/bin/veloce-about "$@" ;;
     hw|hardware)          cmd_hw ;;
     disk|storage|df)      cmd_disk ;;
@@ -203,31 +202,31 @@ case "$CMD" in
     ps)                   cmd_ps ;;
     top)                  if command -v btop >/dev/null 2>&1; then exec btop; else exec htop; fi ;;
     pkg|pacman)           cmd_pkg "$@" ;;
-    ai)                   exec /usr/local/bin/quick-ai "$@" ;;
-    ask)                  exec /usr/local/bin/quick-ask "$@" ;;
-    llm)                  exec /usr/local/bin/quick-llm "$@" ;;
+    ai)                   exec /usr/local/bin/veloce-ai "$@" ;;
+    ask)                  exec /usr/local/bin/veloce-ask "$@" ;;
+    llm)                  exec /usr/local/bin/veloce-llm "$@" ;;
     agent)                run_agent "$@" ;;
-    scratchpad)           exec /usr/local/bin/quick-ai-scratchpad "$@" ;;
-    update|upgrade)       exec /usr/local/bin/quick-update "$@" ;;
-    snapshot|snap)        exec /usr/local/bin/quick-snapshot "$@" ;;
-    rollback)             exec /usr/local/bin/quick-snapshot rollback "$@" ;;
-    doctor|health)        exec /usr/local/bin/quick-doctor "$@" ;;
-    clean|gc)             exec /usr/local/bin/quick-clean "$@" ;;
-    game|boost)           exec /usr/local/bin/quick-gamemode "${1:-toggle}" ;;
-    keymap|kb)            exec /usr/local/bin/quick-keymap "$@" ;;
-    wifi)                 exec /usr/local/bin/quick-wifi "$@" ;;
-    wallpaper|wall)       exec /usr/local/bin/quick-wallpaper "$@" ;;
-    nightlight|night)     exec /usr/local/bin/quick-nightlight "${1:-toggle}" ;;
-    cheatsheet|keys)      exec /usr/local/bin/quick-cheatsheet "$@" ;;
-    settings)             exec /usr/local/bin/quick-settings "$@" ;;
-    store)                exec /usr/local/bin/quick-store "$@" ;;
-    install)              exec /usr/local/bin/quick-install "$@" ;;
+    scratchpad)           exec /usr/local/bin/veloce-ai-scratchpad "$@" ;;
+    update|upgrade)       exec /usr/local/bin/veloce-update "$@" ;;
+    snapshot|snap)        exec /usr/local/bin/veloce-snapshot "$@" ;;
+    rollback)             exec /usr/local/bin/veloce-snapshot rollback "$@" ;;
+    doctor|health)        exec /usr/local/bin/veloce-doctor "$@" ;;
+    clean|gc)             exec /usr/local/bin/veloce-clean "$@" ;;
+    game|boost)           exec /usr/local/bin/veloce-gamemode "${1:-toggle}" ;;
+    keymap|kb)            exec /usr/local/bin/veloce-keymap "$@" ;;
+    wifi)                 exec /usr/local/bin/veloce-wifi "$@" ;;
+    wallpaper|wall)       exec /usr/local/bin/veloce-wallpaper "$@" ;;
+    nightlight|night)     exec /usr/local/bin/veloce-nightlight "${1:-toggle}" ;;
+    cheatsheet|keys)      exec /usr/local/bin/veloce-cheatsheet "$@" ;;
+    settings)             exec /usr/local/bin/veloce-settings "$@" ;;
+    store)                exec /usr/local/bin/veloce-store "$@" ;;
+    install)              exec /usr/local/bin/veloce-install "$@" ;;
     terminal|term)        exec /usr/local/bin/veloce-terminal "$@" ;;
     boot-preview)         preview_boot ;;
-    new-cmd)              exec /usr/local/bin/quick-new-cmd "$@" ;;
+    new-cmd)              exec /usr/local/bin/veloce-new-cmd "$@" ;;
     list-cmds)
         found=0
-        for d in "$USER_CMDS_DIR" "$LEGACY_CMDS_DIR"; do
+        for d in "$USER_CMDS_DIR"; do
             if [ -d "$d" ] && [ -n "$(ls -A "$d" 2>/dev/null)" ]; then
                 ls -1 "$d"
                 found=1
@@ -240,7 +239,6 @@ case "$CMD" in
     *)
         if [[ "$CMD" =~ ^[a-zA-Z0-9._-]+$ ]]; then
             if [ -x "${USER_CMDS_DIR}/${CMD}" ]; then exec "${USER_CMDS_DIR}/${CMD}" "$@"; fi
-            if [ -x "${LEGACY_CMDS_DIR}/${CMD}" ]; then exec "${LEGACY_CMDS_DIR}/${CMD}" "$@"; fi
         fi
         printf "%bveloce:%b commande inconnue '%s'. Lance 'veloce help' ou 'veloce new-cmd %s'.\n" \
             "$AETHER_SCARLET" "$AETHER_RESET" "$CMD" "$CMD" >&2

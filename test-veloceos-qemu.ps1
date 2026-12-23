@@ -23,6 +23,6 @@ wsl -d Ubuntu -u root -- env LIBGL_ALWAYS_SOFTWARE=1 qemu-system-x86_64 `
     -display gtk `
     -netdev user,id=net0 `
     -device virtio-net-pci,netdev=net0 `
-    -drive file=/mnt/c/Users/carbo/.gemini/antigravity/scratch/sootheos/out/veloceos-aether-6.0-x86_64.iso,media=cdrom,readonly=on,if=none,id=cd0 `
+    -drive file=/mnt/c/Users/carbo/.gemini/antigravity/scratch/veloceos/out/veloceos-aether-6.0-x86_64.iso,media=cdrom,readonly=on,if=none,id=cd0 `
     -device virtio-scsi-pci `
     -device scsi-cd,drive=cd0

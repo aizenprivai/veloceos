@@ -9,7 +9,7 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt APPEND_HISTORY SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 
-# Completions (includes /usr/share/zsh/site-functions/_quick)
+# Completions (includes /usr/share/zsh/site-functions/_veloce)
 autoload -Uz compinit
 compinit -C
 zstyle ':completion:*' menu select
@@ -24,13 +24,13 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 # Modern CLI aliases
 command -v eza >/dev/null 2>&1 && alias ls='eza --icons --group-directories-first' && alias ll='eza -la --icons --group-directories-first'
 command -v bat >/dev/null 2>&1 && alias cat='bat --paging=never'
-alias q='quick'
-alias qa='quick ask'
-alias qu='quick update'
-alias qd='quick doctor'
-alias qs='quick snapshot'
-alias install-veloceos='/usr/local/bin/quick-install'
-alias install-quickos='/usr/local/bin/quick-install'
+alias q='veloce'
+alias qa='veloce ask'
+alias qu='veloce update'
+alias qd='veloce doctor'
+alias qs='veloce snapshot'
+alias install-veloceos='/usr/local/bin/veloce-install'
+alias install-veloceos='/usr/local/bin/veloce-install'
 
 # zoxide, fzf & Starship prompt
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"

@@ -1,0 +1,20 @@
+#!/bin/sh
+# VeloceOS 6.0 — Screenshot Tool (Print / Super+Shift+S)
+DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$DIR"
+FILE="${DIR}/veloceos-$(date '+%Y%m%d-%H%M%S').png"
+
+case "${1:-full}" in
+    area)
+        GEOM="$(slurp 2>/dev/null)" || exit 0
+        grim -g "$GEOM" "$FILE"
+        ;;
+    *)
+        grim "$FILE"
+        ;;
+esac
+
+if [ -f "$FILE" ]; then
+    wl-copy < "$FILE" 2>/dev/null || true
+    notify-send -t 2500 "Capture d'ecran" "Enregistree et copiee : $(basename "$FILE")" 2>/dev/null || true
+fi

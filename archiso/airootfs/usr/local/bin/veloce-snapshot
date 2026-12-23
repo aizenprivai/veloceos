@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# VeloceOS 6.0 — Btrfs Snapper Rollback Wrapper (`veloce snapshot` / `veloce rollback`)
+set -euo pipefail
+
+if ! command -v snapper >/dev/null 2>&1; then
+    echo "snapper n'est pas installe." >&2
+    exit 1
+fi
+
+if ! sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
+    echo "Snapper n'est pas configure sur ce systeme (disponible apres installation Btrfs sur PC)." >&2
+    exit 1
+fi
+
+ACTION="${1:-list}"
+if [ $# -gt 0 ]; then
+    shift
+fi
+
+case "$ACTION" in
+    list|ls)
+        sudo snapper -c root list
+        ;;
+    create|new)
+        DESC="${*:-Manual snapshot $(date '+%Y-%m-%d %H:%M')}"
+        sudo snapper -c root create --type single --description "$DESC" --cleanup-algorithm number
+        echo "✓ Instantane cree : $DESC"
+        if command -v grub-mkconfig >/dev/null 2>&1 && [ -f /boot/grub/grub.cfg ]; then
+            sudo grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || true
+        fi
+        ;;
+    diff)
+        if [ -z "${1:-}" ]; then
+            echo "Usage: veloce snapshot diff <id1>..<id2>" >&2
+            exit 1
+        fi
+        sudo snapper -c root status "$1"
+        ;;
+    delete|rm)
+        if [ -z "${1:-}" ]; then
+            echo "Usage: veloce snapshot delete <id>" >&2
+            exit 1
+        fi
+        sudo snapper -c root delete "$1"
+        ;;
+    rollback)
+        if [ -z "${1:-}" ]; then
+            echo "==> Instantanes disponibles :"
+            sudo snapper -c root list
+            echo ""
+            read -rp "Numero de l'instantane a restaurer (ou Entree pour annuler) : " TARGET
+            [ -n "${TARGET:-}" ] || exit 0
+        else
+            TARGET="$1"
+        fi
+        if ! [[ "$TARGET" =~ ^[0-9]+$ ]]; then
+            echo "Erreur : identifiant d'instantane invalide ('$TARGET')." >&2
+            exit 1
+        fi
+        echo "==> Restauration vers l'instantane #${TARGET}..."
+        sudo snapper -c root undochange "${TARGET}..0"
+        echo "✓ Restauration appliquee. Redemarre pour profiter du systeme restaure (ou choisis l'instantane directement dans GRUB)."
+        ;;
+    *)
+        echo "Usage: veloce snapshot [list|create <desc>|diff <a..b>|delete <id>|rollback <id>]"
+        exit 1
+        ;;
+esac

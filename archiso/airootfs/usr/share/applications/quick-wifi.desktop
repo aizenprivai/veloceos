@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Wi-Fi VeloceOS
-Comment=Sélecteur Wi-Fi 1-clic (NetworkManager)
-Exec=/usr/local/bin/quick-wifi --from-menu
-Icon=network-wireless
-Terminal=false
-Categories=Settings;Network;

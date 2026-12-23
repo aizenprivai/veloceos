@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Informations VeloceOS
-Comment=Résumé matériel, noyau, GPU et Ollama
-Exec=kitty --hold -e /usr/local/bin/quick-info
-Icon=dialog-information
-Terminal=false
-Categories=System;

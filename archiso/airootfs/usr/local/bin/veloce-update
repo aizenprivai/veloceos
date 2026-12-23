@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# VeloceOS 6.0 — Crash-Proof Arch System Updater (`veloce update`)
+set -euo pipefail
+
+C_RESET='\033[0m'
+C_BOLD='\033[1m'
+C_ICE='\033[38;2;158;192;230m'
+C_VIOLET='\033[38;2;167;139;250m'
+C_GREEN='\033[38;2;134;239;172m'
+C_YELLOW='\033[38;2;253;224;71m'
+
+echo -e "${C_BOLD}${C_ICE}==> VeloceOS — Mise a jour securisee du systeme${C_RESET}"
+
+# 1. Pre-update Snapper Btrfs snapshot if configured
+if command -v snapper >/dev/null 2>&1 && sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
+    echo -e "${C_VIOLET}[1/5] Creation d'un instantane Btrfs (Snapper) avant mise a jour...${C_RESET}"
+    sudo snapper -c root create --type single --description "veloce-update pre $(date '+%Y-%m-%d %H:%M')" --cleanup-algorithm number || true
+else
+    echo -e "${C_YELLOW}[1/5] Snapper non configure (Live USB ou partition ext4) — etape ignoree.${C_RESET}"
+fi
+
+# 2. Best-effort check of latest Arch Linux News headlines
+echo -e "${C_ICE}[2/5] Verification rapide des actualites Arch Linux...${C_RESET}"
+if command -v curl >/dev/null 2>&1; then
+    NEWS="$(curl -fsSL --max-time 4 https://archlinux.org/feeds/news/ 2>/dev/null | grep -o '<title>[^<]*</title>' | sed 's/<[^>]*>//g' | sed '1d' | head -n 3 || true)"
+    if [ -n "$NEWS" ]; then
+        while IFS= read -r title; do
+            printf '  • %s\n' "$title"
+        done <<< "$NEWS"
+    else
+        echo "  (Impossible de joindre archlinux.org — poursuite normale)"
+    fi
+fi
+
+# 3. Official Arch repositories
+echo -e "${C_ICE}[3/5] Mise a jour des paquets officiels (pacman -Syu)...${C_RESET}"
+sudo pacman -Syu
+
+# 4. AUR (always run as regular user, never root!)
+if command -v paru >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
+    echo -e "${C_ICE}[4/5] Mise a jour AUR (paru -Sua)...${C_RESET}"
+    paru -Sua || true
+elif command -v yay >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
+    echo -e "${C_ICE}[4/5] Mise a jour AUR (yay -Sua)...${C_RESET}"
+    yay -Sua || true
+else
+    echo -e "${C_YELLOW}[4/5] Aucun assistant AUR installe (lance 'veloce ai' pour installer paru).${C_RESET}"
+fi
+
+# 5. Flatpak
+if command -v flatpak >/dev/null 2>&1; then
+    echo -e "${C_ICE}[5/5] Mise a jour Flatpak...${C_RESET}"
+    flatpak update -y || true
+fi
+
+# Refresh grub-btrfs snapshots menu if present
+if command -v grub-mkconfig >/dev/null 2>&1 && [ -f /boot/grub/grub.cfg ] && [ -x /etc/grub.d/41_snapshots-btrfs ]; then
+    sudo /etc/grub.d/41_snapshots-btrfs >/dev/null 2>&1 || true
+fi
+
+# Post-update checks: .pacnew & kernel reboot notice
+PACNEW_COUNT="$(find /etc -name '*.pacnew' 2>/dev/null | wc -l || echo 0)"
+if [ "${PACNEW_COUNT:-0}" -gt 0 ]; then
+    echo -e "\n${C_YELLOW}⚠ ${PACNEW_COUNT} fichier(s) .pacnew detecte(s) dans /etc (lance 'sudo pacdiff' pour fusionner).${C_RESET}"
+fi
+
+RUNNING_KVER="$(uname -r)"
+if [ ! -d "/usr/lib/modules/${RUNNING_KVER}" ]; then
+    echo -e "\n${C_YELLOW}⚠ Le noyau a ete mis a jour (${RUNNING_KVER} remplace) — redemarrage recommande.${C_RESET}"
+fi
+
+echo -e "\n${C_GREEN}✓ VeloceOS est a jour.${C_RESET}"

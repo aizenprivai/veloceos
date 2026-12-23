@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Claude Code
-Comment=Agent de developpement Claude Code
-Exec=kitty -e /usr/local/bin/quick-ai launch-claude-full
-Icon=utilities-terminal
-Terminal=false
-Categories=Development;

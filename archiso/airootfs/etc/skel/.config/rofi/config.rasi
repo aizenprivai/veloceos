@@ -8,4 +8,4 @@ configuration {
     display-run: "AETHER // RUN";
     drun-display-format: "{name}";
 }
-@theme "~/.config/rofi/quick.rasi"
+@theme "~/.config/rofi/veloce.rasi"

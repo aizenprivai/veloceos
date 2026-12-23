@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Installer VeloceOS 6.0
+Comment=Installer VeloceOS 6.0 — AETHER sur ce PC (Btrfs + Snapper / Dual-Boot Windows)
+Exec=/usr/local/bin/veloce-install-gui
+Icon=veloceos
+Terminal=false
+Categories=System;

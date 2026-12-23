@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VeloceOS AI Hub
+Comment=Antigravity, Claude Code, Gemini CLI, Codex & Ollama
+Exec=/usr/local/bin/veloce-terminal -e /usr/local/bin/veloce-ai
+Icon=veloceos
+Terminal=false
+Categories=Development;Utility;

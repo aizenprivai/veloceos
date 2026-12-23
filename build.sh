@@ -16,8 +16,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_DIR="${SCRIPT_DIR}/archiso"
-OUT_DIR="${VELOCEOS_OUT_DIR:-${QUICKOS_OUT_DIR:-${SCRIPT_DIR}/out}}"
-WORK_DIR="${VELOCEOS_WORK_DIR:-${QUICKOS_WORK_DIR:-${SCRIPT_DIR}/work}}"
+OUT_DIR="${VELOCEOS_OUT_DIR:-${SCRIPT_DIR}/out}"
+WORK_DIR="${VELOCEOS_WORK_DIR:-${SCRIPT_DIR}/work}"
 
 USE_CONTAINER=""
 WITH_AUR=0
@@ -51,7 +51,7 @@ if [ -n "$USE_CONTAINER" ]; then
         EXTRA_FLAGS+=(--with-aur)
     fi
     CACHE_ARGS=()
-    PACMAN_CACHE="${VELOCEOS_PACMAN_CACHE:-${QUICKOS_PACMAN_CACHE:-}}"
+    PACMAN_CACHE="${VELOCEOS_PACMAN_CACHE:-}"
     if [ -n "$PACMAN_CACHE" ]; then
         mkdir -p "$PACMAN_CACHE"
         CACHE_ARGS+=(-v "${PACMAN_CACHE}:/var/cache/pacman/pkg")
@@ -87,7 +87,7 @@ if [ ! -d "$PROFILE_DIR" ]; then
 fi
 
 # Stage a clean working copy of the profile so optional AUR prebuilds never dirty git
-STAGED_PROFILE="$(mktemp -d /tmp/quickos-profile.XXXXXX)"
+STAGED_PROFILE="$(mktemp -d /tmp/veloceos-profile.XXXXXX)"
 AUR_REPO_DIR=""
 cleanup() {
     rm -rf "$STAGED_PROFILE"
@@ -102,34 +102,34 @@ cp -a "${PROFILE_DIR}/." "$STAGED_PROFILE/"
 # Optional: Prebuild paru-bin, orchis-theme, and bibata-cursor-theme as non-root builder user
 if [ "$WITH_AUR" -eq 1 ]; then
     echo "==> [--with-aur] Building AUR packages (paru-bin, bibata-cursor-theme-bin) as non-root user..."
-    AUR_REPO_DIR="$(mktemp -d /tmp/quickos-aur-repo.XXXXXX)"
+    AUR_REPO_DIR="$(mktemp -d /tmp/veloceos-aur-repo.XXXXXX)"
     chmod 0755 "$AUR_REPO_DIR"
-    if ! id quickbuilder >/dev/null 2>&1; then
-        useradd -m -s /bin/bash quickbuilder
+    if ! id velocebuilder >/dev/null 2>&1; then
+        useradd -m -s /bin/bash velocebuilder
     fi
-    cat > /etc/sudoers.d/99-quickbuilder-tmp <<'EOF'
-quickbuilder ALL=(ALL) NOPASSWD: /usr/bin/pacman
+    cat > /etc/sudoers.d/99-velocebuilder-tmp <<'EOF'
+velocebuilder ALL=(ALL) NOPASSWD: /usr/bin/pacman
 EOF
-    chmod 0440 /etc/sudoers.d/99-quickbuilder-tmp
+    chmod 0440 /etc/sudoers.d/99-velocebuilder-tmp
 
     for aur_pkg in paru-bin bibata-cursor-theme-bin; do
-        su - quickbuilder -c "
+        su - velocebuilder -c "
             set -euo pipefail
             rm -rf \"\$HOME/build-${aur_pkg}\"
             git clone --depth 1 \"https://aur.archlinux.org/${aur_pkg}.git\" \"\$HOME/build-${aur_pkg}\"
             cd \"\$HOME/build-${aur_pkg}\"
             makepkg -sf --noconfirm --needed
         "
-        cp /home/quickbuilder/build-"${aur_pkg}"/*.pkg.tar.* "$AUR_REPO_DIR/"
+        cp /home/velocebuilder/build-"${aur_pkg}"/*.pkg.tar.* "$AUR_REPO_DIR/"
     done
 
-    rm -f /etc/sudoers.d/99-quickbuilder-tmp
-    userdel -r quickbuilder 2>/dev/null || true
+    rm -f /etc/sudoers.d/99-velocebuilder-tmp
+    userdel -r velocebuilder 2>/dev/null || true
 
-    repo-add "${AUR_REPO_DIR}/quickos-local.db.tar.gz" "${AUR_REPO_DIR}"/*.pkg.tar.*
+    repo-add "${AUR_REPO_DIR}/veloceos-local.db.tar.gz" "${AUR_REPO_DIR}"/*.pkg.tar.*
     cat >> "${STAGED_PROFILE}/pacman.conf" <<EOF
 
-[quickos-local]
+[veloceos-local]
 SigLevel = Optional TrustAll
 Server = file://${AUR_REPO_DIR}
 EOF
@@ -144,7 +144,7 @@ echo "==> Building VeloceOS 6.0 — AETHER ISO with mkarchiso..."
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$STAGED_PROFILE"
 
 # Locate newest ISO & write SHA-256 checksum
-LATEST_ISO="$(find "$OUT_DIR" -maxdepth 1 \( -name 'veloceos-*.iso' -o -name 'quickos-ai-*.iso' \) -printf '%T@ %p\n' | sort -n | tail -n1 | cut -d' ' -f2-)"
+LATEST_ISO="$(find "$OUT_DIR" -maxdepth 1 -name 'veloceos-*.iso' -printf '%T@ %p\n' | sort -n | tail -n1 | cut -d' ' -f2-)"
 if [ -z "$LATEST_ISO" ] || [ ! -f "$LATEST_ISO" ]; then
     echo "ERROR: mkarchiso completed but no ISO found in ${OUT_DIR}" >&2
     exit 1

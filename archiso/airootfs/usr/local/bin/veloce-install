@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# VeloceOS 6.0 — Installer Entrypoint (launches GTK3 GUI when display active, else CLI)
+set -euo pipefail
+
+if [ "${1:-}" != "--cli" ] && { [ -n "${WAYLAND_DISPLAY:-}" ] || [ -n "${DISPLAY:-}" ]; }; then
+    exec /usr/local/bin/veloce-install-gui
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    exec sudo /usr/local/bin/veloce-install --cli
+fi
+
+echo "=== VeloceOS 6.0 — Installateur CLI (Btrfs + Snapper + Arch) ==="
+echo ""
+echo "Disques detectes :"
+lsblk -dno NAME,SIZE,MODEL,TRAN | grep -vE '^(loop|zram|sr)' || true
+echo ""
+
+LIVE_DISK=""
+if [ -f /run/veloceos-live-disk ]; then
+    LIVE_DISK="$(cat /run/veloceos-live-disk 2>/dev/null || true)"
+fi
+if [ -n "$LIVE_DISK" ]; then
+    echo "Disque USB Live protege : ${LIVE_DISK}"
+fi
+
+read -rp "Mode [full/dual] (defaut: full) : " MODE
+MODE="${MODE:-full}"
+read -rp "Systeme de fichiers [btrfs/ext4] (defaut: btrfs) : " FS
+FS="${FS:-btrfs}"
+
+DISK=""
+ROOT_PART=""
+EFI_PART=""
+USE_LUKS="false"
+LUKS_PASS=""
+
+if [ "$MODE" = "full" ]; then
+    read -rp "Disque cible (ex: /dev/nvme0n1 ou /dev/sda) : " DISK
+    read -rp "Chiffrement complet LUKS2 ? [o/N] : " LUKS_ANS
+    if [ "${LUKS_ANS:-n}" = "o" ] || [ "${LUKS_ANS:-n}" = "O" ]; then
+        USE_LUKS="true"
+        read -rsp "Mot de passe LUKS2 : " LUKS_PASS
+        echo ""
+    fi
+else
+    lsblk -rno NAME,SIZE,FSTYPE,PARTTYPE | grep -vE '(0x5|0xf|0x85)' || true
+    read -rp "Partition racine existante (ex: /dev/nvme0n1p4) : " ROOT_PART
+    if [ -d /sys/firmware/efi ]; then
+        read -rp "Partition EFI existante (ex: /dev/nvme0n1p1) : " EFI_PART
+    fi
+fi
+
+read -rp "Nom d'utilisateur : " USERNAME
+read -rsp "Mot de passe utilisateur : " USERPASS
+echo ""
+read -rp "Nom d'hote (defaut: veloceos) : " HOSTNAME
+HOSTNAME="${HOSTNAME:-veloceos}"
+read -rp "Clavier (fr/us/be/ch/ca/de/es/gb, defaut: fr) : " KB_LAYOUT
+KB_LAYOUT="${KB_LAYOUT:-fr}"
+
+PAYLOAD="$(python3 -c '
+import json, sys
+print(json.dumps({
+    "mode": sys.argv[1],
+    "filesystem": sys.argv[2],
+    "disk": sys.argv[3],
+    "root_part": sys.argv[4],
+    "efi_part": sys.argv[5],
+    "use_luks": sys.argv[6] == "true",
+    "luks_password": sys.argv[7],
+    "username": sys.argv[8],
+    "password": sys.argv[9],
+    "hostname": sys.argv[10],
+    "kb_layout": sys.argv[11],
+    "kb_variant": "",
+    "timezone": "Europe/Paris",
+    "autologin": False,
+    "enable_os_prober": True,
+}))
+' "$MODE" "$FS" "$DISK" "$ROOT_PART" "$EFI_PART" "$USE_LUKS" "$LUKS_PASS" "$USERNAME" "$USERPASS" "$HOSTNAME" "$KB_LAYOUT")"
+
+RC=0
+printf '%s' "$PAYLOAD" | /usr/local/bin/veloce-install-engine || RC=$?
+
+echo ""
+if [ "$RC" -eq 0 ]; then
+    echo "✓ Installation terminee. Tu peux redemarrer et retirer la cle USB."
+else
+    echo "✗ L'installation a echoue (code ${RC})."
+fi
+read -rp "Appuie sur Entree pour fermer..." _
+exit "$RC"
