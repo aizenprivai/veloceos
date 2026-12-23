@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — Local LLM & Open WebUI Manager (`quick llm`)
+# VeloceOS 6.0 — Local LLM & Open WebUI Manager (`veloce llm`)
 set -euo pipefail
 
 ACTION="${1:-status}"
@@ -30,7 +30,7 @@ case "$ACTION" in
             echo ""
             ollama ps 2>/dev/null || true
         else
-            echo "  Daemon       : ARRETE (lance 'quick llm start')"
+            echo "  Daemon       : ARRETE (lance 'veloce llm start')"
         fi
         ;;
     start)
@@ -69,7 +69,7 @@ case "$ACTION" in
             MODEL="$(ollama list 2>/dev/null | awk 'NR==2 {print $1; exit}' || true)"
         fi
         if [ -z "$MODEL" ]; then
-            echo "Aucun modele installe. Exemple : quick llm pull qwen2.5-coder:7b" >&2
+            echo "Aucun modele installe. Exemple : veloce llm pull qwen2.5-coder:7b" >&2
             exit 1
         fi
         exec ollama run "$MODEL"
@@ -85,16 +85,16 @@ case "$ACTION" in
         fi
         sudo systemctl start docker.service 2>/dev/null || true
         if [ "$SUB" = "stop" ]; then
-            docker stop quickos-open-webui 2>/dev/null || true
+            docker stop veloceos-open-webui 2>/dev/null || true
             echo "✓ Open WebUI arrete."
         else
             systemctl is-active --quiet ollama.service 2>/dev/null || sudo systemctl start ollama.service
-            if docker ps -a --format '{{.Names}}' | grep -qx 'quickos-open-webui'; then
-                docker start quickos-open-webui >/dev/null
+            if docker ps -a --format '{{.Names}}' | grep -qx 'veloceos-open-webui'; then
+                docker start veloceos-open-webui >/dev/null
             else
-                docker run -d --name quickos-open-webui --network=host \
+                docker run -d --name veloceos-open-webui --network=host \
                     -e OLLAMA_BASE_URL=http://127.0.0.1:11434 \
-                    -v quickos-open-webui:/app/backend/data \
+                    -v veloceos-open-webui:/app/backend/data \
                     --restart unless-stopped \
                     ghcr.io/open-webui/open-webui:main
             fi
@@ -102,7 +102,7 @@ case "$ACTION" in
         fi
         ;;
     *)
-        echo "Usage: quick llm <status|start|stop|toggle|models|pull <model>|run [model]|gpu|webui [start|stop]>"
+        echo "Usage: veloce llm <status|start|stop|toggle|models|pull <model>|run [model]|gpu|webui [start|stop]>"
         exit 1
         ;;
 esac

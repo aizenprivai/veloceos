@@ -55,8 +55,8 @@ def ancestor_disk(dev: str) -> str:
 
 def detect_live_disks() -> set:
     live = set()
-    if os.path.isfile("/run/quickos-live-disk"):
-        val = open("/run/quickos-live-disk", encoding="utf-8").read().strip()
+    if os.path.isfile("/run/veloceos-live-disk"):
+        val = open("/run/veloceos-live-disk", encoding="utf-8").read().strip()
         if val:
             live.add(ancestor_disk(val) or val)
     for mp in ("/run/archiso/bootmnt", "/run/archiso/cowspace"):
@@ -66,7 +66,7 @@ def detect_live_disks() -> set:
             d = ancestor_disk(src)
             if d:
                 live.add(d)
-    for lbl in ("VELOCEOS_60", "QUICKOS_AI_60"):
+    for lbl in ("VELOCEOS_60", "veloceos_AI_60"):
         p = subprocess.run(["blkid", "-L", lbl], text=True, capture_output=True)
         if p.returncode == 0 and p.stdout.strip():
             d = ancestor_disk(p.stdout.strip())
@@ -532,9 +532,9 @@ class InstallerWindow(Gtk.Window):
 
     def run_install_thread(self, payload: dict):
         if subprocess.run(["sudo", "-n", "true"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
-            cmd = ["sudo", "-n", "/usr/local/bin/quick-install-engine"]
+            cmd = ["sudo", "-n", "/usr/local/bin/veloce-install-engine"]
         else:
-            cmd = ["pkexec", "/usr/local/bin/quick-install-engine"]
+            cmd = ["pkexec", "/usr/local/bin/veloce-install-engine"]
 
         proc = subprocess.Popen(
             cmd,

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — Personal Command Scaffolder (`quick new-cmd <name>`)
+# VeloceOS 6.0 — Personal Command Scaffolder (`veloce new-cmd <name>`)
 set -euo pipefail
 
 NAME="${1:-}"
 if [ -z "$NAME" ]; then
-    echo "Usage: quick new-cmd <nom-commande> [description]" >&2
+    echo "Usage: veloce new-cmd <nom-commande> [description]" >&2
     exit 1
 fi
 
@@ -16,7 +16,7 @@ fi
 shift || true
 DESC="${*:-Ma commande personnalisee VeloceOS}"
 
-DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quick/commands"
+DIR="${XDG_CONFIG_HOME:-$HOME/.config}/veloce/commands"
 mkdir -p "$DIR"
 TARGET="${DIR}/${NAME}"
 
@@ -27,7 +27,7 @@ fi
 
 cat > "$TARGET" <<EOF
 #!/usr/bin/env bash
-# QUICK_DESC: ${DESC}
+# veloce_DESC: ${DESC}
 set -euo pipefail
 
 echo "VeloceOS custom command '${NAME}' executed with args: \$*"
@@ -35,5 +35,5 @@ EOF
 chmod 0755 "$TARGET"
 
 echo "✓ Commande creee : ${TARGET}"
-echo "  Teste-la maintenant : quick ${NAME}"
+echo "  Teste-la maintenant : veloce ${NAME}"
 echo "  Edite-la avec       : \${EDITOR:-nvim} ${TARGET}"

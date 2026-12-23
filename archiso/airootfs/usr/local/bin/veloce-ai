@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# VeloceOS 6.0 — Neural AI Hub (`quick ai` / Super+A)
+# VeloceOS 6.0 — Neural AI Hub (`veloce ai` / Super+A)
 # Manages Antigravity, Claude Code, Gemini CLI, Codex CLI, Ollama, VS Code & paru
 # =============================================================================
 set -u
@@ -55,7 +55,7 @@ install_agy() {
 
     sudo pacman -Sy --needed --noconfirm base-devel git || true
     local tmpdir
-    tmpdir="$(mktemp -d /tmp/quick-agy.XXXXXX)"
+    tmpdir="$(mktemp -d /tmp/veloce-agy.XXXXXX)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmpdir'" RETURN
 
@@ -72,7 +72,7 @@ install_claude() {
     echo -e "${C_ICE}==> Installation de Claude Code...${C_RESET}"
     check_host "https://claude.ai" || return 1
     local tmpdir
-    tmpdir="$(mktemp -d /tmp/quick-claude.XXXXXX)"
+    tmpdir="$(mktemp -d /tmp/veloce-claude.XXXXXX)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmpdir'" RETURN
     if curl -fsSL https://claude.ai/install.sh -o "$tmpdir/install.sh" && bash "$tmpdir/install.sh"; then
@@ -111,7 +111,7 @@ install_paru() {
     check_host "https://aur.archlinux.org" || return 1
     sudo pacman -Sy --needed --noconfirm base-devel git || true
     local tmpdir
-    tmpdir="$(mktemp -d /tmp/quick-paru.XXXXXX)"
+    tmpdir="$(mktemp -d /tmp/veloce-paru.XXXXXX)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmpdir'" RETURN
     if git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmpdir/paru-bin" && \
@@ -124,8 +124,8 @@ install_paru() {
 }
 
 toggle_ai_sudo() {
-    local sudo_file="/etc/sudoers.d/quick-ai-admin"
-    if sudo -n test -f /etc/sudoers.d/quick-live 2>/dev/null; then
+    local sudo_file="/etc/sudoers.d/veloce-ai-admin"
+    if sudo -n test -f /etc/sudoers.d/veloce-live 2>/dev/null; then
         echo -e "${C_YELLOW}Tu es en session Live (sudo sans mot de passe deja actif).${C_RESET}"
         return 0
     fi
@@ -189,9 +189,9 @@ while true; do
     if systemctl is-active --quiet ollama.service 2>/dev/null; then OLL_ST="${C_GREEN}ACTIF${C_RESET}"; else OLL_ST="${C_YELLOW}Arrêté${C_RESET}"; fi
     if command -v paru >/dev/null 2>&1; then PAR_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else PAR_ST="${C_YELLOW}À installer${C_RESET}"; fi
 
-    if sudo -n test -f /etc/sudoers.d/quick-live 2>/dev/null; then
+    if sudo -n test -f /etc/sudoers.d/veloce-live 2>/dev/null; then
         SUDO_ST="${C_GREEN}ACTIF (Live)${C_RESET}"
-    elif sudo -n test -f /etc/sudoers.d/quick-ai-admin 2>/dev/null; then
+    elif sudo -n test -f /etc/sudoers.d/veloce-ai-admin 2>/dev/null; then
         SUDO_ST="${C_GREEN}ACTIF${C_RESET}"
     else
         SUDO_ST="Normal"
@@ -211,7 +211,7 @@ while true; do
     echo -e "  ${C_BOLD}6)${C_RESET} Installer Codex CLI (@openai/codex)"
     echo -e "  ${C_BOLD}7)${C_RESET} Installer paru (assistant AUR)"
     echo -e "  ${C_BOLD}8)${C_RESET} Basculer sudo sans mot de passe (agents autonomes)"
-    echo -e "  ${C_BOLD}9)${C_RESET} Lancer quick doctor (diagnostics GPU / IA / réseau)"
+    echo -e "  ${C_BOLD}9)${C_RESET} Lancer veloce doctor (diagnostics GPU / IA / réseau)"
     echo -e "  ${C_BOLD}q)${C_RESET} Quitter"
     echo ""
     read -rp "Choix > " CHOICE || break
@@ -222,15 +222,15 @@ while true; do
         3) nohup code --ozone-platform-hint=auto >/dev/null 2>&1 & echo "✓ VS Code lancé."; sleep 1 ;;
         4)
             echo ""
-            /usr/local/bin/quick-llm status || true
+            /usr/local/bin/veloce-llm status || true
             echo ""
             echo "  a) Démarrer Ollama   b) Arrêter Ollama   c) Pull qwen2.5-coder:7b   d) Lancer Open WebUI"
             read -rp "Action LLM > " LACT || true
             case "${LACT:-}" in
-                a) /usr/local/bin/quick-llm start || true ;;
-                b) /usr/local/bin/quick-llm stop || true ;;
-                c) /usr/local/bin/quick-llm pull qwen2.5-coder:7b || true ;;
-                d) /usr/local/bin/quick-llm webui start || true ;;
+                a) /usr/local/bin/veloce-llm start || true ;;
+                b) /usr/local/bin/veloce-llm stop || true ;;
+                c) /usr/local/bin/veloce-llm pull qwen2.5-coder:7b || true ;;
+                d) /usr/local/bin/veloce-llm webui start || true ;;
             esac
             read -rp "Appuyez sur Entrée pour continuer…" _
             ;;
@@ -238,7 +238,7 @@ while true; do
         6) install_npm_cli "@openai/codex" "Codex CLI" || true; read -rp "Appuyez sur Entrée…" _ ;;
         7) install_paru || true; read -rp "Appuyez sur Entrée…" _ ;;
         8) toggle_ai_sudo || true; read -rp "Appuyez sur Entrée…" _ ;;
-        9) /usr/local/bin/quick-doctor || true; read -rp "Appuyez sur Entrée…" _ ;;
+        9) /usr/local/bin/veloce-doctor || true; read -rp "Appuyez sur Entrée…" _ ;;
         q|Q) exit 0 ;;
     esac
 done

@@ -2,7 +2,7 @@
 # VeloceOS 6.0 — Screenshot Tool (Print / Super+Shift+S)
 DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$DIR"
-FILE="${DIR}/quickos-$(date '+%Y%m%d-%H%M%S').png"
+FILE="${DIR}/veloceos-$(date '+%Y%m%d-%H%M%S').png"
 
 case "${1:-full}" in
     area)

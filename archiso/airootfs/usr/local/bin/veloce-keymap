@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — Live & Persistent Keyboard Layout Switcher (`quick keymap <layout> [variant]`)
+# VeloceOS 6.0 — Live & Persistent Keyboard Layout Switcher (`veloce keymap <layout> [variant]`)
 # Uses Hyprland 0.57+ Lua `hyprctl eval 'hl.config(...)'` (clears empty variant reliably)
 # and updates hyprland.lua, labwc/environment, and optionally /etc/vconsole.conf.
 set -euo pipefail
@@ -8,8 +8,8 @@ LAYOUT="${1:-}"
 VARIANT="${2:-}"
 
 if [ -z "$LAYOUT" ]; then
-    echo "Usage: quick keymap <layout> [variant]"
-    echo "Exemples: quick keymap fr | quick keymap us | quick keymap ch fr | quick keymap ca fr"
+    echo "Usage: veloce keymap <layout> [variant]"
+    echo "Exemples: veloce keymap fr | veloce keymap us | veloce keymap ch fr | veloce keymap ca fr"
     exit 1
 fi
 

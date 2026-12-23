@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — System, AI, GPU & Security Diagnostics (`quick doctor`)
+# VeloceOS 6.0 — System, AI, GPU & Security Diagnostics (`veloce doctor`)
 set -u
 
 C_RESET='\033[0m'
@@ -54,7 +54,7 @@ if systemctl is-active --quiet ollama.service 2>/dev/null; then
     MCOUNT="$(ollama list 2>/dev/null | tail -n +2 | wc -l || echo 0)"
     ok "Ollama daemon actif (${MCOUNT} modele(s) local/locaux)"
 else
-    warn "Ollama daemon arrete (lance 'quick llm start')"
+    warn "Ollama daemon arrete (lance 'veloce llm start')"
 fi
 
 for tool in antigravity claude code nvim docker uv; do

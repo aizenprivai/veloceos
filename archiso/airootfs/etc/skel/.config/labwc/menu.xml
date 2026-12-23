@@ -2,10 +2,10 @@
 <openbox_menu>
   <menu id="root-menu" label="VeloceOS 6.0">
     <item label="Launcher (Rofi)">
-      <action name="Execute" command="/usr/local/bin/quick-launcher"/>
+      <action name="Execute" command="/usr/local/bin/veloce-launcher"/>
     </item>
     <item label="VeloceOS AI Hub">
-      <action name="Execute" command="kitty -e /usr/local/bin/quick-ai"/>
+      <action name="Execute" command="kitty -e /usr/local/bin/veloce-ai"/>
     </item>
     <item label="Terminal (Kitty)">
       <action name="Execute" command="kitty"/>
@@ -21,17 +21,17 @@
     </item>
     <separator/>
     <item label="Parametres VeloceOS">
-      <action name="Execute" command="/usr/local/bin/quick-settings"/>
+      <action name="Execute" command="/usr/local/bin/veloce-settings"/>
     </item>
     <item label="Boutique VeloceOS">
-      <action name="Execute" command="/usr/local/bin/quick-store"/>
+      <action name="Execute" command="/usr/local/bin/veloce-store"/>
     </item>
     <item label="Wi-Fi">
-      <action name="Execute" command="/usr/local/bin/quick-wifi"/>
+      <action name="Execute" command="/usr/local/bin/veloce-wifi"/>
     </item>
     <separator/>
     <item label="Menu Alimentation">
-      <action name="Execute" command="/usr/local/bin/quick-powermenu"/>
+      <action name="Execute" command="/usr/local/bin/veloce-powermenu"/>
     </item>
   </menu>
 </openbox_menu>

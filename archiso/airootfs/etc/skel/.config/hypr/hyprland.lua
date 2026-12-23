@@ -13,7 +13,7 @@ hl.monitor({
 })
 
 -- 2. Environment variables
-hl.env("XCURSOR_THEME", "__QUICKOS_CURSOR_THEME__")
+hl.env("XCURSOR_THEME", "__veloceos_CURSOR_THEME__")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -91,7 +91,7 @@ hl.config({
     },
 })
 
--- Optional VM cursor override written dynamically by quick-session
+-- Optional VM cursor override written dynamically by veloce-session
 local vm_override = (os.getenv("HOME") or "") .. "/.config/hypr/vm-override.lua"
 local f = io.open(vm_override, "r")
 if f then
@@ -140,21 +140,21 @@ hl.window_rule({ name = "float-settings",    match = { title = "Param[eè]tres V
 hl.window_rule({ name = "float-store",       match = { title = "Boutique VeloceOS.*" },      float = true, center = true, size = "780 600" })
 hl.window_rule({ name = "float-installer",   match = { title = "Installer VeloceOS.*" },     float = true, center = true, size = "800 580" })
 hl.window_rule({ name = "float-about",       match = { title = "[ÀA] propos de VeloceOS.*" },          float = true, center = true, size = "620 460" })
-hl.window_rule({ name = "float-ai-pad",      match = { class = "quick-ai-scratchpad" },             float = true, center = true, size = "76% 74%" })
+hl.window_rule({ name = "float-ai-pad",      match = { class = "veloce-ai-scratchpad" },             float = true, center = true, size = "76% 74%" })
 
 -- 7. Autostart
 hl.on("hyprland.start", function()
-    hl.exec_cmd("/usr/local/bin/quick-autostart")
+    hl.exec_cmd("/usr/local/bin/veloce-autostart")
 end)
 
 -- 8. Keybindings (Pure Hyprland 0.57+ Lua — Audited & Verified)
 local mod = "SUPER"
 
 -- Application Launcher (Super Left & Super Right tap release + Alt+Space + Super+D)
-hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"), { release = true })
-hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"), { release = true })
-hl.bind("ALT + space",     hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"))
-hl.bind(mod .. " + D",     hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"))
+hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("/usr/local/bin/veloce-launcher"), { release = true })
+hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd("/usr/local/bin/veloce-launcher"), { release = true })
+hl.bind("ALT + space",     hl.dsp.exec_cmd("/usr/local/bin/veloce-launcher"))
+hl.bind(mod .. " + D",     hl.dsp.exec_cmd("/usr/local/bin/veloce-launcher"))
 
 -- Terminal (Super+W AND Super+Return -> bulletproof Kitty launcher)
 hl.bind(mod .. " + W",         hl.dsp.exec_cmd("/usr/local/bin/veloce-terminal"))
@@ -163,25 +163,25 @@ hl.bind(mod .. " + Return",    hl.dsp.exec_cmd("/usr/local/bin/veloce-terminal")
 -- Core Apps & VeloceOS AETHER Tools
 hl.bind(mod .. " + B",         hl.dsp.exec_cmd("firefox"))
 hl.bind(mod .. " + E",         hl.dsp.exec_cmd("thunar"))
-hl.bind(mod .. " + A",         hl.dsp.exec_cmd("/usr/local/bin/veloce-terminal -e /usr/local/bin/quick-ai"))
-hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("/usr/local/bin/quick-ai-scratchpad"))
-hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("/usr/local/bin/quick-wallpaper"))
-hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("/usr/local/bin/quick-wifi"))
-hl.bind(mod .. " + H",         hl.dsp.exec_cmd("/usr/local/bin/quick-cheatsheet"))
-hl.bind(mod .. " + G",         hl.dsp.exec_cmd("/usr/local/bin/quick-gamemode toggle"))
-hl.bind(mod .. " + I",         hl.dsp.exec_cmd("/usr/local/bin/quick-settings"))
+hl.bind(mod .. " + A",         hl.dsp.exec_cmd("/usr/local/bin/veloce-terminal -e /usr/local/bin/veloce-ai"))
+hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("/usr/local/bin/veloce-ai-scratchpad"))
+hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("/usr/local/bin/veloce-wallpaper"))
+hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("/usr/local/bin/veloce-wifi"))
+hl.bind(mod .. " + H",         hl.dsp.exec_cmd("/usr/local/bin/veloce-cheatsheet"))
+hl.bind(mod .. " + G",         hl.dsp.exec_cmd("/usr/local/bin/veloce-gamemode toggle"))
+hl.bind(mod .. " + I",         hl.dsp.exec_cmd("/usr/local/bin/veloce-settings"))
 hl.bind(mod .. " + SHIFT + I", hl.dsp.exec_cmd("/usr/local/bin/veloce-about"))
-hl.bind(mod .. " + V",         hl.dsp.exec_cmd("/usr/local/bin/quick-clipboard"))
-hl.bind(mod .. " + N",         hl.dsp.exec_cmd("/usr/local/bin/quick-nightlight toggle"))
+hl.bind(mod .. " + V",         hl.dsp.exec_cmd("/usr/local/bin/veloce-clipboard"))
+hl.bind(mod .. " + N",         hl.dsp.exec_cmd("/usr/local/bin/veloce-nightlight toggle"))
 hl.bind(mod .. " + C",         hl.dsp.exec_cmd("galculator"))
 hl.bind(mod .. " + P",         hl.dsp.exec_cmd("hyprpicker -a"))
 hl.bind(mod .. " + space",     hl.dsp.exec_cmd("swaync-client -t -sw"))
 hl.bind(mod .. " + L",         hl.dsp.exec_cmd("hyprlock --grace 2"))
-hl.bind(mod .. " + Escape",    hl.dsp.exec_cmd("/usr/local/bin/quick-powermenu"))
+hl.bind(mod .. " + Escape",    hl.dsp.exec_cmd("/usr/local/bin/veloce-powermenu"))
 
 -- Screenshots
-hl.bind("Print",               hl.dsp.exec_cmd("/usr/local/bin/quick-screenshot full"))
-hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("/usr/local/bin/quick-screenshot area"))
+hl.bind("Print",               hl.dsp.exec_cmd("/usr/local/bin/veloce-screenshot full"))
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("/usr/local/bin/veloce-screenshot area"))
 
 -- Window Management (Native Lua — zero legacy hyprctl dispatch strings)
 hl.bind(mod .. " + Q", hl.dsp.window.close())
@@ -216,11 +216,11 @@ hl.bind("ALT + mouse:272",      hl.dsp.window.drag(),   { mouse = true })
 hl.bind("ALT + mouse:273",      hl.dsp.window.resize(), { mouse = true })
 
 -- Hardware Volume, Backlight & Media Keys
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("/usr/local/bin/quick-osd vol-up"),      { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("/usr/local/bin/quick-osd vol-down"),    { locked = true, repeating = true })
-hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("/usr/local/bin/quick-osd vol-mute"),    { locked = true })
-hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("/usr/local/bin/quick-osd bright-up"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("/usr/local/bin/quick-osd bright-down"), { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("/usr/local/bin/veloce-osd vol-up"),      { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("/usr/local/bin/veloce-osd vol-down"),    { locked = true, repeating = true })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("/usr/local/bin/veloce-osd vol-mute"),    { locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("/usr/local/bin/veloce-osd bright-up"),   { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("/usr/local/bin/veloce-osd bright-down"), { locked = true, repeating = true })
 hl.bind("XF86AudioNext",         hl.dsp.exec_cmd("playerctl next"),                       { locked = true })
 hl.bind("XF86AudioPause",        hl.dsp.exec_cmd("playerctl play-pause"),                 { locked = true })
 hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd("playerctl play-pause"),                 { locked = true })

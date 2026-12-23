@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — Safe System Cleaner (`quick clean`)
+# VeloceOS 6.0 — Safe System Cleaner (`veloce clean`)
 set -euo pipefail
 
 echo "==> VeloceOS — Nettoyage securise du systeme"

@@ -2,7 +2,7 @@
 Type=Application
 Name=Raccourcis VeloceOS
 Comment=Aide-mémoire des raccourcis clavier Hyprland & CLI
-Exec=/usr/local/bin/quick-cheatsheet --from-menu
+Exec=/usr/local/bin/veloce-cheatsheet --from-menu
 Icon=preferences-desktop-keyboard-shortcuts
 Terminal=false
 Categories=Utility;

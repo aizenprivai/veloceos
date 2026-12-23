@@ -104,27 +104,27 @@ if [ "$WITH_AUR" -eq 1 ]; then
     echo "==> [--with-aur] Building AUR packages (paru-bin, bibata-cursor-theme-bin) as non-root user..."
     AUR_REPO_DIR="$(mktemp -d /tmp/veloceos-aur-repo.XXXXXX)"
     chmod 0755 "$AUR_REPO_DIR"
-    if ! id quickbuilder >/dev/null 2>&1; then
-        useradd -m -s /bin/bash quickbuilder
+    if ! id velocebuilder >/dev/null 2>&1; then
+        useradd -m -s /bin/bash velocebuilder
     fi
-    cat > /etc/sudoers.d/99-quickbuilder-tmp <<'EOF'
-quickbuilder ALL=(ALL) NOPASSWD: /usr/bin/pacman
+    cat > /etc/sudoers.d/99-velocebuilder-tmp <<'EOF'
+velocebuilder ALL=(ALL) NOPASSWD: /usr/bin/pacman
 EOF
-    chmod 0440 /etc/sudoers.d/99-quickbuilder-tmp
+    chmod 0440 /etc/sudoers.d/99-velocebuilder-tmp
 
     for aur_pkg in paru-bin bibata-cursor-theme-bin; do
-        su - quickbuilder -c "
+        su - velocebuilder -c "
             set -euo pipefail
             rm -rf \"\$HOME/build-${aur_pkg}\"
             git clone --depth 1 \"https://aur.archlinux.org/${aur_pkg}.git\" \"\$HOME/build-${aur_pkg}\"
             cd \"\$HOME/build-${aur_pkg}\"
             makepkg -sf --noconfirm --needed
         "
-        cp /home/quickbuilder/build-"${aur_pkg}"/*.pkg.tar.* "$AUR_REPO_DIR/"
+        cp /home/velocebuilder/build-"${aur_pkg}"/*.pkg.tar.* "$AUR_REPO_DIR/"
     done
 
-    rm -f /etc/sudoers.d/99-quickbuilder-tmp
-    userdel -r quickbuilder 2>/dev/null || true
+    rm -f /etc/sudoers.d/99-velocebuilder-tmp
+    userdel -r velocebuilder 2>/dev/null || true
 
     repo-add "${AUR_REPO_DIR}/veloceos-local.db.tar.gz" "${AUR_REPO_DIR}"/*.pkg.tar.*
     cat >> "${STAGED_PROFILE}/pacman.conf" <<EOF

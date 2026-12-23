@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — Btrfs Snapper Rollback Wrapper (`quick snapshot` / `quick rollback`)
+# VeloceOS 6.0 — Btrfs Snapper Rollback Wrapper (`veloce snapshot` / `veloce rollback`)
 set -euo pipefail
 
 if ! command -v snapper >/dev/null 2>&1; then
@@ -31,14 +31,14 @@ case "$ACTION" in
         ;;
     diff)
         if [ -z "${1:-}" ]; then
-            echo "Usage: quick snapshot diff <id1>..<id2>" >&2
+            echo "Usage: veloce snapshot diff <id1>..<id2>" >&2
             exit 1
         fi
         sudo snapper -c root status "$1"
         ;;
     delete|rm)
         if [ -z "${1:-}" ]; then
-            echo "Usage: quick snapshot delete <id>" >&2
+            echo "Usage: veloce snapshot delete <id>" >&2
             exit 1
         fi
         sudo snapper -c root delete "$1"
@@ -62,7 +62,7 @@ case "$ACTION" in
         echo "✓ Restauration appliquee. Redemarre pour profiter du systeme restaure (ou choisis l'instantane directement dans GRUB)."
         ;;
     *)
-        echo "Usage: quick snapshot [list|create <desc>|diff <a..b>|delete <id>|rollback <id>]"
+        echo "Usage: veloce snapshot [list|create <desc>|diff <a..b>|delete <id>|rollback <id>]"
         exit 1
         ;;
 esac

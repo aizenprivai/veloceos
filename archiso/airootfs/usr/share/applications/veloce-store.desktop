@@ -2,7 +2,7 @@
 Type=Application
 Name=Boutique VeloceOS
 Comment=Installer des applications Pacman, AUR, Flathub et outils IA
-Exec=/usr/local/bin/quick-store
+Exec=/usr/local/bin/veloce-store
 Icon=veloceos
 Terminal=false
 Categories=System;PackageManager;

@@ -11,7 +11,7 @@ if pgrep -u "$MY_UID" -x rofi >/dev/null 2>&1; then
     sleep 0.12
 fi
 
-cat <<'EOF' | rofi -dmenu -i -p "AETHER // SHORTCUTS" -theme "$HOME/.config/rofi/quick.rasi" >/dev/null
+cat <<'EOF' | rofi -dmenu -i -p "AETHER // SHORTCUTS" -theme "$HOME/.config/rofi/veloce.rasi" >/dev/null
 Super (tap) / Alt+Space / Super+D   →   Lanceur AETHER (Applications)
 Super + W / Super + Entrée          →   Terminal Kitty (veloce CLI)
 Super + B                           →   Navigateur Firefox

@@ -11,9 +11,9 @@ while true; do
             ''|*[!0-9]*) continue ;;
         esac
         if [ "$ST" = "Discharging" ] && [ "$CAP" -le 20 ]; then
-            /usr/local/bin/quick-gamemode eco-on
+            /usr/local/bin/veloce-gamemode eco-on
         elif [ "$ST" = "Charging" ] || [ "$ST" = "Full" ] || [ "$ST" = "Not charging" ]; then
-            /usr/local/bin/quick-gamemode eco-off
+            /usr/local/bin/veloce-gamemode eco-off
         fi
         break
     done

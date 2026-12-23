@@ -2,7 +2,7 @@
 Type=Application
 Name=Informations VeloceOS
 Comment=Résumé matériel, noyau, GPU et Ollama
-Exec=kitty --hold -e /usr/local/bin/quick-info
+Exec=kitty --hold -e /usr/local/bin/veloce-info
 Icon=dialog-information
 Terminal=false
 Categories=System;

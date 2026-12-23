@@ -3,11 +3,11 @@
 set -euo pipefail
 
 if [ "${1:-}" != "--cli" ] && { [ -n "${WAYLAND_DISPLAY:-}" ] || [ -n "${DISPLAY:-}" ]; }; then
-    exec /usr/local/bin/quick-install-gui
+    exec /usr/local/bin/veloce-install-gui
 fi
 
 if [ "$(id -u)" -ne 0 ]; then
-    exec sudo /usr/local/bin/quick-install --cli
+    exec sudo /usr/local/bin/veloce-install --cli
 fi
 
 echo "=== VeloceOS 6.0 — Installateur CLI (Btrfs + Snapper + Arch) ==="
@@ -17,8 +17,8 @@ lsblk -dno NAME,SIZE,MODEL,TRAN | grep -vE '^(loop|zram|sr)' || true
 echo ""
 
 LIVE_DISK=""
-if [ -f /run/quickos-live-disk ]; then
-    LIVE_DISK="$(cat /run/quickos-live-disk 2>/dev/null || true)"
+if [ -f /run/veloceos-live-disk ]; then
+    LIVE_DISK="$(cat /run/veloceos-live-disk 2>/dev/null || true)"
 fi
 if [ -n "$LIVE_DISK" ]; then
     echo "Disque USB Live protege : ${LIVE_DISK}"
@@ -54,8 +54,8 @@ fi
 read -rp "Nom d'utilisateur : " USERNAME
 read -rsp "Mot de passe utilisateur : " USERPASS
 echo ""
-read -rp "Nom d'hote (defaut: quickos) : " HOSTNAME
-HOSTNAME="${HOSTNAME:-quickos}"
+read -rp "Nom d'hote (defaut: veloceos) : " HOSTNAME
+HOSTNAME="${HOSTNAME:-veloceos}"
 read -rp "Clavier (fr/us/be/ch/ca/de/es/gb, defaut: fr) : " KB_LAYOUT
 KB_LAYOUT="${KB_LAYOUT:-fr}"
 
@@ -81,7 +81,7 @@ print(json.dumps({
 ' "$MODE" "$FS" "$DISK" "$ROOT_PART" "$EFI_PART" "$USE_LUKS" "$LUKS_PASS" "$USERNAME" "$USERPASS" "$HOSTNAME" "$KB_LAYOUT")"
 
 RC=0
-printf '%s' "$PAYLOAD" | /usr/local/bin/quick-install-engine || RC=$?
+printf '%s' "$PAYLOAD" | /usr/local/bin/veloce-install-engine || RC=$?
 
 echo ""
 if [ "$RC" -eq 0 ]; then

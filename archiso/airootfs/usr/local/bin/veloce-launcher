@@ -5,4 +5,4 @@ if pgrep -u "$MY_UID" -x rofi >/dev/null 2>&1; then
     pkill -u "$MY_UID" -x rofi
     exit 0
 fi
-exec rofi -show drun -theme "$HOME/.config/rofi/quick.rasi"
+exec rofi -show drun -theme "$HOME/.config/rofi/veloce.rasi"

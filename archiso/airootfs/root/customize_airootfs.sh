@@ -22,8 +22,8 @@ ID=veloceos
 ID_LIKE=arch
 BUILD_ID=6.0-aether
 ANSI_COLOR="38;2;16;52;166"
-HOME_URL="https://aizenprivai.github.io/sootheos/"
-DOCUMENTATION_URL="https://github.com/aizenprivai/sootheos"
+HOME_URL="https://aizenprivai.github.io/veloceos/"
+DOCUMENTATION_URL="https://github.com/aizenprivai/veloceos"
 LOGO=veloceos
 EOF
 
@@ -77,7 +77,7 @@ if [ -d /usr/share/themes/Orchis-Dark ]; then
 fi
 for f in /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settings.ini \
          /home/live/.config/gtk-3.0/settings.ini /home/live/.config/gtk-4.0/settings.ini \
-         /usr/local/bin/quick-session; do
+         /usr/local/bin/veloce-session; do
     if [ -f "$f" ]; then
         sed -i "s/__VELOCEOS_GTK_THEME__/${GTK_PICK}/g" "$f"
     fi
@@ -91,7 +91,7 @@ for f in /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settin
          /home/live/.config/gtk-3.0/settings.ini /home/live/.config/gtk-4.0/settings.ini \
          /etc/skel/.config/hypr/hyprland.lua /home/live/.config/hypr/hyprland.lua \
          /etc/skel/.config/labwc/environment /home/live/.config/labwc/environment \
-         /usr/local/bin/quick-session; do
+         /usr/local/bin/veloce-session; do
     if [ -f "$f" ]; then
         sed -i "s/__VELOCEOS_CURSOR_THEME__/${CURSOR_PICK}/g" "$f"
     fi

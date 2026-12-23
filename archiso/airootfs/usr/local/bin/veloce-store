@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VeloceOS 6.0 — Hardened App, AI & Gaming Store (`quick store`)
+"""VeloceOS 6.0 — Hardened App, AI & Gaming Store (`veloce store`)
 Zero shell interpolation, shared Nordic Obsidian CSS, source badges & installed-state detection.
 """
 import os
@@ -14,10 +14,10 @@ SHARED_CSS = "/usr/share/veloceos/gtk-apps.css"
 PKG_RE = re.compile(r"^[a-z0-9@._+-]{1,80}$")
 
 CATALOG = [
-    ("Google Antigravity", "Plateforme multi-agents IA officielle Google (AUR binaire)", "cmd", "/usr/local/bin/quick-ai install-agy"),
-    ("VeloceOS AI Hub", "Antigravity, Claude Code, Gemini CLI, Codex & Ollama", "cmd", "/usr/local/bin/quick-ai"),
+    ("Google Antigravity", "Plateforme multi-agents IA officielle Google (AUR binaire)", "cmd", "/usr/local/bin/veloce-ai install-agy"),
+    ("VeloceOS AI Hub", "Antigravity, Claude Code, Gemini CLI, Codex & Ollama", "cmd", "/usr/local/bin/veloce-ai"),
     ("Microsoft VS Code", "Édition officielle Microsoft via paru (visual-studio-code-bin)", "aur", "visual-studio-code-bin"),
-    ("Open WebUI", "Interface web locale pour Ollama sur http://127.0.0.1:8080", "cmd", "/usr/local/bin/quick-llm webui start"),
+    ("Open WebUI", "Interface web locale pour Ollama sur http://127.0.0.1:8080", "cmd", "/usr/local/bin/veloce-llm webui start"),
     ("Steam", "Plateforme gaming & Proton (multilib prêt)", "pacman", "steam"),
     ("Obsidian", "Base de connaissances Markdown locale", "flatpak", "md.obsidian.Obsidian"),
     ("Discord", "Chat vocal & communautés", "pacman", "discord"),
@@ -168,7 +168,7 @@ class StoreWindow(Gtk.Window):
         elif kind == "aur":
             cmd = [
                 "kitty", "--hold", "-e", "bash", "-c",
-                'printf "=== Installation de %s (AUR) ===\\n" "$1"; if ! command -v paru >/dev/null 2>&1; then /usr/local/bin/quick-ai install-paru || exit 1; fi; paru -S --needed -- "$2" && echo "Terminé !"',
+                'printf "=== Installation de %s (AUR) ===\\n" "$1"; if ! command -v paru >/dev/null 2>&1; then /usr/local/bin/veloce-ai install-paru || exit 1; fi; paru -S --needed -- "$2" && echo "Terminé !"',
                 "_", name, pkg,
             ]
         else:

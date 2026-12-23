@@ -44,7 +44,7 @@ else
 fi
 
 # Battery auto-eco watcher
-/usr/local/bin/quick-powerwatch >/dev/null 2>&1 &
+/usr/local/bin/veloce-powerwatch >/dev/null 2>&1 &
 
 # Subtle first-boot welcome notification
 (

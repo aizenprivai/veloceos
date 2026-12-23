@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — Crash-Proof Arch System Updater (`quick update`)
+# VeloceOS 6.0 — Crash-Proof Arch System Updater (`veloce update`)
 set -euo pipefail
 
 C_RESET='\033[0m'
@@ -14,7 +14,7 @@ echo -e "${C_BOLD}${C_ICE}==> VeloceOS — Mise a jour securisee du systeme${C_R
 # 1. Pre-update Snapper Btrfs snapshot if configured
 if command -v snapper >/dev/null 2>&1 && sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
     echo -e "${C_VIOLET}[1/5] Creation d'un instantane Btrfs (Snapper) avant mise a jour...${C_RESET}"
-    sudo snapper -c root create --type single --description "quick-update pre $(date '+%Y-%m-%d %H:%M')" --cleanup-algorithm number || true
+    sudo snapper -c root create --type single --description "veloce-update pre $(date '+%Y-%m-%d %H:%M')" --cleanup-algorithm number || true
 else
     echo -e "${C_YELLOW}[1/5] Snapper non configure (Live USB ou partition ext4) — etape ignoree.${C_RESET}"
 fi
@@ -44,7 +44,7 @@ elif command -v yay >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
     echo -e "${C_ICE}[4/5] Mise a jour AUR (yay -Sua)...${C_RESET}"
     yay -Sua || true
 else
-    echo -e "${C_YELLOW}[4/5] Aucun assistant AUR installe (lance 'quick ai' pour installer paru).${C_RESET}"
+    echo -e "${C_YELLOW}[4/5] Aucun assistant AUR installe (lance 'veloce ai' pour installer paru).${C_RESET}"
 fi
 
 # 5. Flatpak

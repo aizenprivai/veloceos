@@ -95,10 +95,10 @@ class SettingsWindow(Gtk.Window):
         ai_card = self.make_card("IA & maintenance Arch (Btrfs + Snapper)")
         g_ai = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
         ai_actions = [
-            ("VeloceOS AI Hub", ["kitty", "-e", "/usr/local/bin/quick-ai"]),
-            ("Mise à jour sécurisée", ["kitty", "--hold", "-e", "/usr/local/bin/quick-update"]),
-            ("Snapshots Btrfs", ["kitty", "--hold", "-e", "/usr/local/bin/quick-snapshot", "list"]),
-            ("Diagnostics (doctor)", ["kitty", "--hold", "-e", "/usr/local/bin/quick-doctor"]),
+            ("VeloceOS AI Hub", ["kitty", "-e", "/usr/local/bin/veloce-ai"]),
+            ("Mise à jour sécurisée", ["kitty", "--hold", "-e", "/usr/local/bin/veloce-update"]),
+            ("Snapshots Btrfs", ["kitty", "--hold", "-e", "/usr/local/bin/veloce-snapshot", "list"]),
+            ("Diagnostics (doctor)", ["kitty", "--hold", "-e", "/usr/local/bin/veloce-doctor"]),
         ]
         for idx, (lbl, cmd) in enumerate(ai_actions):
             b = Gtk.Button(label=lbl)
@@ -126,11 +126,11 @@ class SettingsWindow(Gtk.Window):
         hw_card = self.make_card("Écrans, audio, réseau & apparence")
         g_hw = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
         hw_actions = [
-            ("Wi-Fi", ["/usr/local/bin/quick-wifi"]),
+            ("Wi-Fi", ["/usr/local/bin/veloce-wifi"]),
             ("Bluetooth", ["blueman-manager"]),
             ("Audio", ["pavucontrol"]),
             ("Écrans", ["wdisplays"]),
-            ("Fonds d'écran", ["/usr/local/bin/quick-wallpaper"]),
+            ("Fonds d'écran", ["/usr/local/bin/veloce-wallpaper"]),
             ("Thèmes GTK", ["nwg-look"]),
         ]
         for idx, (lbl, cmd) in enumerate(hw_actions):
@@ -145,7 +145,7 @@ class SettingsWindow(Gtk.Window):
             inst_card = self.make_card("Installation permanente sur ce PC")
             btn_inst = Gtk.Button(label="Lancer l'installateur VeloceOS 6.0")
             btn_inst.get_style_context().add_class("accent")
-            btn_inst.connect("clicked", lambda _w: run_bg(["/usr/local/bin/quick-install-gui"]))
+            btn_inst.connect("clicked", lambda _w: run_bg(["/usr/local/bin/veloce-install-gui"]))
             inst_card.pack_start(btn_inst, False, False, 0)
             main.pack_start(inst_card, False, False, 0)
 
@@ -165,7 +165,7 @@ class SettingsWindow(Gtk.Window):
         idx = self.kb_combo.get_active()
         if 0 <= idx < len(KEYBOARDS):
             lay, var, _ = KEYBOARDS[idx]
-            cmd = ["/usr/local/bin/quick-keymap", lay]
+            cmd = ["/usr/local/bin/veloce-keymap", lay]
             if var:
                 cmd.append(var)
             run_bg(cmd)

@@ -6,7 +6,7 @@
 
 **VeloceOS** is an AI-first, crash-proof **Arch Linux** daily driver with its own visual identity, **AETHER**: a strict three-colour system (**Egyptian Blue**, **Stone Blue**, **Scarlet Red**), the **Orbital Wing** emblem, a kinetic Hyprland 0.57+ (Lua) desktop, and a unified `veloce` command suite.
 
-Website: **https://aizenprivai.github.io/sootheos/**
+Website: **https://aizenprivai.github.io/veloceos/**
 
 
 ## Highlights
@@ -52,8 +52,8 @@ Website: **https://aizenprivai.github.io/sootheos/**
 ```bash
 # Native Arch Linux
 sudo pacman -S --needed archiso grub libisoburn dosfstools squashfs-tools git
-git clone https://github.com/aizenprivai/sootheos.git
-cd sootheos
+git clone https://github.com/aizenprivai/veloceos.git
+cd veloceos
 sudo ./build.sh
 
 # Any Linux / WSL2 host

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VeloceOS 6.0 — AETHER · About System Window (GTK3)
 Displays the official 3-color Orbital Wing emblem, live OS/kernel/WM/storage telemetry,
-and quick access to Diagnostics (`veloce doctor`) and Keyboard Shortcuts.
+and veloce access to Diagnostics (`veloce doctor`) and Keyboard Shortcuts.
 """
 import os
 import platform
@@ -118,7 +118,7 @@ class AboutWindow(Gtk.Window):
         btn_keys = Gtk.Button(label="Raccourcis clavier (Super+H)")
         btn_keys.connect(
             "clicked",
-            lambda _b: subprocess.Popen(["/usr/local/bin/quick-cheatsheet"], start_new_session=True),
+            lambda _b: subprocess.Popen(["/usr/local/bin/veloce-cheatsheet"], start_new_session=True),
         )
         btn_close = Gtk.Button(label="Fermer")
         btn_close.connect("clicked", lambda _b: Gtk.main_quit())

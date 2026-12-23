@@ -42,7 +42,7 @@ def collect_wallpapers():
                 continue
             seen_paths.add(full)
             stem = os.path.splitext(fname)[0]
-            label = stem.removeprefix("quick-").removeprefix("soothe-").replace("-", " ").replace("_", " ").title()
+            label = stem.removeprefix("veloce-").removeprefix("veloce-").replace("-", " ").replace("_", " ").title()
             items.append((label, full))
     return items
 

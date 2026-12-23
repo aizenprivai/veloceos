@@ -13,9 +13,9 @@ import shutil
 import subprocess
 import sys
 
-TARGET_MNT = "/mnt/quickos-target"
-SQUASH_MNT = "/mnt/quickos-squash"
-MAPPER_NAME = "quickos_root"
+TARGET_MNT = "/mnt/veloceos-target"
+SQUASH_MNT = "/mnt/veloceos-squash"
+MAPPER_NAME = "veloceos_root"
 
 
 def emit(pct: int, msg: str):
@@ -60,8 +60,8 @@ def ancestor_disk(dev: str) -> str:
 def detect_live_disks() -> set:
     live = set()
     # 1. Recorded at early boot before copytoram could unmount the USB
-    if os.path.isfile("/run/quickos-live-disk"):
-        val = open("/run/quickos-live-disk", encoding="utf-8").read().strip()
+    if os.path.isfile("/run/veloceos-live-disk"):
+        val = open("/run/veloceos-live-disk", encoding="utf-8").read().strip()
         if val:
             live.add(ancestor_disk(val) or val)
 
@@ -75,7 +75,7 @@ def detect_live_disks() -> set:
                 live.add(d)
 
     # 3. Direct ISO volume label probe (catches copytoram even if service didn't run)
-    for lbl in ("VELOCEOS_60", "QUICKOS_AI_60"):
+    for lbl in ("VELOCEOS_60", "veloceos_AI_60"):
         p = subprocess.run(["blkid", "-L", lbl], text=True, capture_output=True)
         if p.returncode == 0 and p.stdout.strip():
             d = ancestor_disk(p.stdout.strip())
@@ -163,7 +163,7 @@ def validate_config(cfg: dict):
         raise RuntimeError(f"Nom d'utilisateur invalide ou reserve : '{username}'")
     if not cfg.get("password"):
         raise RuntimeError("Mot de passe utilisateur requis.")
-    hostname = cfg.get("hostname", "quickos").strip()
+    hostname = cfg.get("hostname", "veloceos").strip()
     if not re.match(r"^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$", hostname):
         raise RuntimeError(f"Nom d'hote invalide : '{hostname}'")
     mode = cfg.get("mode", "full")
@@ -197,7 +197,7 @@ def install(cfg: dict):
 
     username = cfg["username"].strip()
     password = cfg["password"]
-    hostname = cfg.get("hostname", "quickos").strip()
+    hostname = cfg.get("hostname", "veloceos").strip()
     kb_layout = cfg.get("kb_layout", "fr").strip()
     kb_variant = cfg.get("kb_variant", "").strip()
     timezone = cfg.get("timezone", "Europe/Paris").strip()
@@ -233,7 +233,7 @@ def install(cfg: dict):
                 run(["udevadm", "settle"])
                 efi_part = part_path(disk, 1)
                 raw_root = part_path(disk, 2)
-                run(["mkfs.fat", "-F32", "-n", "QUICKOS_EFI", efi_part])
+                run(["mkfs.fat", "-F32", "-n", "veloceos_EFI", efi_part])
             else:
                 run(["parted", "-s", disk, "mklabel", "gpt"])
                 run(["parted", "-s", disk, "mkpart", "BIOSBOOT", "1MiB", "3MiB"])
@@ -247,7 +247,7 @@ def install(cfg: dict):
                 emit(14, "[1/6] Chiffrement LUKS2 de la partition systeme...")
                 luks_raw_part = raw_root
                 run(
-                    ["cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--label", "QUICKOS_LUKS", raw_root, "-"],
+                    ["cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--label", "veloceos_LUKS", raw_root, "-"],
                     input_text=luks_pass,
                 )
                 run(["cryptsetup", "open", raw_root, MAPPER_NAME, "-"], input_text=luks_pass)
@@ -369,14 +369,14 @@ def install(cfg: dict):
             shutil.copy2(greetd_inst, greetd_cfg)
         if autologin and os.path.isfile(greetd_cfg):
             with open(greetd_cfg, "a", encoding="utf-8") as f:
-                f.write(f'\n[initial_session]\ncommand = "/usr/local/bin/quick-session"\nuser = "{username}"\n')
+                f.write(f'\n[initial_session]\ncommand = "/usr/local/bin/veloce-session"\nuser = "{username}"\n')
 
         # Strictly harden installed system
         for remove_rel in (
-            "etc/sudoers.d/quick-live",
-            "etc/polkit-1/rules.d/50-quickos-live.rules",
-            "usr/share/applications/quick-install.desktop",
-            "etc/systemd/system/multi-user.target.wants/quickos-live-record.service",
+            "etc/sudoers.d/veloce-live",
+            "etc/polkit-1/rules.d/50-veloceos-live.rules",
+            "usr/share/applications/veloce-install.desktop",
+            "etc/systemd/system/multi-user.target.wants/veloceos-live-record.service",
             "etc/mkinitcpio.conf.d/archiso.conf",
         ):
             p_rem = os.path.join(TARGET_MNT, remove_rel)
@@ -388,7 +388,7 @@ def install(cfg: dict):
             f.write("# VeloceOS 6.0 — Strict PAM authentication for Hyprlock\nauth include system-auth\n")
 
         # Hardened Polkit NetworkManager rule (enforces subject.active && subject.local)
-        net_polkit = os.path.join(TARGET_MNT, "etc", "polkit-1", "rules.d", "50-quickos-network.rules")
+        net_polkit = os.path.join(TARGET_MNT, "etc", "polkit-1", "rules.d", "50-veloceos-network.rules")
         os.makedirs(os.path.dirname(net_polkit), exist_ok=True)
         with open(net_polkit, "w", encoding="utf-8") as f:
             f.write(
@@ -581,7 +581,7 @@ def install(cfg: dict):
 
 def main():
     if os.geteuid() != 0:
-        print("ERROR: quick-install-engine doit etre execute en root.", file=sys.stderr)
+        print("ERROR: veloce-install-engine doit etre execute en root.", file=sys.stderr)
         sys.exit(1)
     try:
         cfg = json.loads(sys.stdin.read())

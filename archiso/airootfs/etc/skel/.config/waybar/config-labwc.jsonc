@@ -23,7 +23,7 @@
     "path": "/usr/share/veloceos/logo-24.png",
     "size": 20,
     "tooltip-format": "VeloceOS — AETHER Launcher (Super)",
-    "on-click": "/usr/local/bin/quick-launcher",
+    "on-click": "/usr/local/bin/veloce-launcher",
     "on-click-right": "/usr/local/bin/veloce-about"
   },
   "wlr/taskbar": {
@@ -39,7 +39,7 @@
     "format-ethernet": "󰈀 ETH",
     "format-disconnected": "󰖪 OFF",
     "max-length": 14,
-    "on-click": "/usr/local/bin/quick-wifi"
+    "on-click": "/usr/local/bin/veloce-wifi"
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
@@ -55,6 +55,6 @@
   },
   "custom/power": {
     "format": "󰐥",
-    "on-click": "/usr/local/bin/quick-powermenu"
+    "on-click": "/usr/local/bin/veloce-powermenu"
   }
 }
