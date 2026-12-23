@@ -28,12 +28,12 @@
     },
     "buttons-grid": {
       "actions": [
-        { "label": "󰚩 AI", "command": "/usr/local/bin/quick-ai-scratchpad" },
-        { "label": "󰖩 Wi-Fi", "command": "/usr/local/bin/quick-wifi" },
+        { "label": "󰚩 AI", "command": "/usr/local/bin/veloce-ai-scratchpad" },
+        { "label": "󰖩 Wi-Fi", "command": "/usr/local/bin/veloce-wifi" },
         { "label": "󰂯 BT", "command": "blueman-manager" },
-        { "label": "󰓅 Boost", "command": "/usr/local/bin/quick-gamemode toggle" },
-        { "label": "󰖔 Nuit", "command": "/usr/local/bin/quick-nightlight toggle" },
-        { "label": "󰒓 Réglages", "command": "/usr/local/bin/quick-settings" }
+        { "label": "󰓅 Boost", "command": "/usr/local/bin/veloce-gamemode toggle" },
+        { "label": "󰖔 Nuit", "command": "/usr/local/bin/veloce-nightlight toggle" },
+        { "label": "󰒓 Réglages", "command": "/usr/local/bin/veloce-settings" }
       ]
     }
   }
