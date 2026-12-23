@@ -4,8 +4,8 @@
 
 export LANG="${LANG:-fr_FR.UTF-8}"
 export XDG_SESSION_TYPE="wayland"
-export GTK_THEME="__QUICKOS_GTK_THEME__"
-export XCURSOR_THEME="__QUICKOS_CURSOR_THEME__"
+export GTK_THEME="__VELOCEOS_GTK_THEME__"
+export XCURSOR_THEME="__VELOCEOS_CURSOR_THEME__"
 export XCURSOR_SIZE="24"
 export QT_QPA_PLATFORM="wayland;xcb"
 export GDK_BACKEND="wayland,x11"
@@ -14,7 +14,7 @@ export ELECTRON_OZONE_PLATFORM_HINT="auto"
 export PATH="$HOME/.local/bin:$HOME/.local/opt/antigravity:$HOME/.npm-global/bin:$HOME/.cargo/bin:$PATH"
 
 # Ensure user runtime & config dirs exist
-mkdir -p "$HOME/.config/quick/commands" "$HOME/Pictures/Wallpapers" "$HOME/Pictures/Screenshots"
+mkdir -p "$HOME/.config/veloce/commands" "$HOME/Pictures/Wallpapers" "$HOME/Pictures/Screenshots"
 
 # Detect Safe-Graphics (`nomodeset`) or missing DRM -> launch Labwc fallback
 USE_LABWC=0

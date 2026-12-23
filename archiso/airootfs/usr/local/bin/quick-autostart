@@ -15,11 +15,8 @@ fi
 # Wallpaper (persisted choice or default VeloceOS AETHER Horizon)
 WALL_DEFAULT="/usr/share/backgrounds/veloceos/01-aether-horizon.png"
 WALL_FILE="$HOME/.config/veloce/wallpaper"
-LEGACY_WALL_FILE="$HOME/.config/quick/wallpaper"
 if [ -f "$WALL_FILE" ] && [ -f "$(cat "$WALL_FILE" 2>/dev/null)" ]; then
     WALL="$(cat "$WALL_FILE")"
-elif [ -f "$LEGACY_WALL_FILE" ] && [ -f "$(cat "$LEGACY_WALL_FILE" 2>/dev/null)" ]; then
-    WALL="$(cat "$LEGACY_WALL_FILE")"
 else
     WALL="$WALL_DEFAULT"
 fi
