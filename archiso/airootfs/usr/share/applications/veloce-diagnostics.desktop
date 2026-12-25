@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Veloce Diagnostics
+Comment=System Diagnostics, Startup Analyzer, GPU Dashboard, Storage Analyzer & Flatpak Permissions
+Exec=/usr/local/bin/veloce-diagnostics
+Icon=/usr/share/veloceos/logo.svg
+Categories=System;Monitor;

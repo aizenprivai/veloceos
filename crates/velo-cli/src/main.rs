@@ -182,6 +182,19 @@ enum Commands {
         question: Vec<String>,
     },
 
+    /// Unified System Diagnostics (startup, gpu, storage, flatpak, all)
+    #[command(visible_alias = "doctor")]
+    Diag {
+        /// Target: all | startup | gpu | storage | flatpak
+        #[arg(default_value = "all")]
+        target: String,
+        /// Optional path (for storage) or app filter (for flatpak)
+        arg: Option<String>,
+        /// Output machine-readable JSON
+        #[arg(long)]
+        json: bool,
+    },
+
     /// Manage Smart Workspaces profiles (list, status, switch)
     Workspace {
         /// Action: status | list | switch
@@ -275,6 +288,7 @@ fn dispatch(core: &mut VeloceCore, history: &CommandHistory, cmd: Commands) -> i
             cmd_alias(core, &action, name.as_deref(), target.as_deref())
         }
         Commands::Ask { ai, question } => ask::handle_ask(core, &question.join(" "), ai),
+        Commands::Diag { target, arg, json } => cmd_diag(&target, arg.as_deref(), json),
         Commands::Workspace { action, profile_id } => cmd_workspace(core, &action, profile_id.as_deref()),
         Commands::Bridge { action, args } => cmd_bridge(core, &action, &args),
         Commands::Completions { shell } => {
@@ -733,6 +747,140 @@ fn cmd_alias(core: &mut VeloceCore, action: &str, name: Option<&str>, target: Op
     }
 }
 
+fn cmd_diag(target: &str, arg: Option<&str>, as_json: bool) -> i32 {
+    use veloce_core::diagnostics;
+
+    match target {
+        "startup" => {
+            let rep = diagnostics::analyze_startup(10);
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&rep).unwrap_or_default());
+                return 0;
+            }
+            style::header("STARTUP ANALYZER");
+            match &rep.summary {
+                MetricValue::Available(s) => style::kv("Boot Summary", s),
+                MetricValue::Unavailable(r) => style::warn(&format!("Startup summary unavailable: {r}")),
+            }
+            if let MetricValue::Available(units) = &rep.slowest_units {
+                for u in units {
+                    println!("  {:>6} ms  {}{}{}", u.duration_ms, style::TEXT, u.unit, style::RESET);
+                    if let Some(ref hint) = u.hint {
+                        println!("            {}↳ {}{}", style::WARNING, hint, style::RESET);
+                    }
+                }
+            }
+            0
+        }
+        "gpu" => {
+            let gpus = diagnostics::inspect_gpus();
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&gpus).unwrap_or_default());
+                return 0;
+            }
+            style::header("GPU DASHBOARD");
+            if gpus.is_empty() {
+                style::warn("No GPU telemetry devices readable on this host (requires Linux DRM or nvidia-smi).");
+                return 0;
+            }
+            for g in gpus {
+                style::kv("Device", &format!("{} (driver: {})", g.name, g.driver));
+                let util = match g.utilization_percent {
+                    MetricValue::Available(p) => format!("{p}%"),
+                    MetricValue::Unavailable(r) => format!("Unavailable ({r})"),
+                };
+                let vram = match (g.vram_used_mib, g.vram_total_mib) {
+                    (MetricValue::Available(u), MetricValue::Available(t)) => format!("{u} MiB / {t} MiB"),
+                    _ => "Unavailable".to_string(),
+                };
+                style::kv("Utilization", &util);
+                style::kv("VRAM", &vram);
+            }
+            0
+        }
+        "storage" => {
+            let root = arg.map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+            let rep = diagnostics::analyze_storage(&root, 12);
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&rep).unwrap_or_default());
+                return 0;
+            }
+            style::header(&format!("STORAGE ANALYZER // {}", rep.root.display()));
+            style::kv("Scanned Total", &format_bytes(rep.total_bytes));
+            for item in rep.largest_items {
+                let kind = if item.is_dir { "DIR " } else { "FILE" };
+                let name = item.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                println!("  {:>10}  {}[{}]{}  {}", format_bytes(item.bytes), style::STONE, kind, style::RESET, name);
+            }
+            0
+        }
+        "flatpak" => {
+            let perms = diagnostics::inspect_flatpak_permissions(arg);
+            if as_json {
+                println!("{}", serde_json::to_string_pretty(&perms).unwrap_or_default());
+                return 0;
+            }
+            style::header("FLATPAK SANDBOX PERMISSIONS");
+            match perms {
+                MetricValue::Unavailable(r) => style::warn(&r),
+                MetricValue::Available(list) if list.is_empty() => style::ok("No matching Flatpak applications installed."),
+                MetricValue::Available(list) => {
+                    for app in list {
+                        println!("  {}{}{}", style::EGYPTIAN, app.app_id, style::RESET);
+                        for (sec, vals) in app.sections {
+                            println!("    {}: {}", sec, vals.join(", "));
+                        }
+                    }
+                }
+            }
+            0
+        }
+        "all" => {
+            let startup = diagnostics::analyze_startup(5);
+            let gpus = diagnostics::inspect_gpus();
+            let storage = diagnostics::analyze_storage(arg.map(PathBuf::from).as_deref().unwrap_or(std::path::Path::new(".")), 6);
+            let flatpak = diagnostics::inspect_flatpak_permissions(None);
+            if as_json {
+                let all = serde_json::json!({
+                    "startup": startup,
+                    "gpus": gpus,
+                    "storage": storage,
+                    "flatpak": flatpak,
+                });
+                println!("{}", serde_json::to_string_pretty(&all).unwrap_or_default());
+                return 0;
+            }
+            cmd_diag("startup", None, false);
+            println!();
+            cmd_diag("gpu", None, false);
+            println!();
+            cmd_diag("storage", arg, false);
+            println!();
+            cmd_diag("flatpak", None, false);
+            0
+        }
+        other => {
+            style::err(&format!("Unknown diag target '{other}' (expected: all, startup, gpu, storage, flatpak)"));
+            1
+        }
+    }
+}
+
+fn format_bytes(bytes: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "KiB", "MiB", "GiB", "TiB"];
+    let mut val = bytes as f64;
+    let mut idx = 0;
+    while val >= 1024.0 && idx < UNITS.len() - 1 {
+        val /= 1024.0;
+        idx += 1;
+    }
+    if idx == 0 {
+        format!("{bytes} B")
+    } else {
+        format!("{val:.1} {}", UNITS[idx])
+    }
+}
+
 fn cmd_workspace(core: &mut VeloceCore, action: &str, profile_id: Option<&str>) -> i32 {
     match action {
         "status" => {
@@ -922,6 +1070,7 @@ fn summarize_command(cmd: &Commands) -> (String, Vec<String>) {
         Commands::Desktop { action, .. } => ("desktop".into(), vec![action.clone()]),
         Commands::Alias { action, .. } => ("alias".into(), vec![action.clone()]),
         Commands::Ask { question, .. } => ("ask".into(), question.clone()),
+        Commands::Diag { target, .. } => ("diag".into(), vec![target.clone()]),
         Commands::Workspace { action, .. } => ("workspace".into(), vec![action.clone()]),
         Commands::Bridge { .. } => ("completions".into(), vec![]),
         Commands::Completions { .. } => ("completions".into(), vec![]),

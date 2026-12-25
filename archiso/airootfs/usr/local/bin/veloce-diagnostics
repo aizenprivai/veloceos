@@ -1,0 +1,9 @@
+#!/bin/sh
+# VeloceOS 6.0 — AETHER System Diagnostics Launcher
+QML_FILE="/usr/share/veloceos/ui/VeloceDiagnostics.qml"
+for qmlbin in qml6 qml; do
+    if command -v "$qmlbin" >/dev/null 2>&1 && [ -f "$QML_FILE" ]; then
+        exec "$qmlbin" "$QML_FILE"
+    fi
+done
+exec /usr/local/bin/veloce-terminal --hold -e /usr/local/bin/veloce-doctor

@@ -2,6 +2,7 @@ pub mod apps;
 pub mod calc;
 pub mod commands;
 pub mod config;
+pub mod diagnostics;
 pub mod error;
 pub mod events;
 pub mod identity;
@@ -218,5 +219,29 @@ mod tests {
         assert_eq!(calc::evaluate_math("10 / 0"), None);
         assert_eq!(calc::evaluate_math("firefox"), None);
         assert_eq!(calc::evaluate_math("2026"), None);
+    }
+
+    #[test]
+    fn diagnostics_startup_storage_and_flatpak_parsers() {
+        let blame = "2.410s NetworkManager-wait-online.service\n850ms docker.service\n120ms systemd-journald.service\n";
+        let units = diagnostics::parse_systemd_blame(blame, 5);
+        assert_eq!(units.len(), 3);
+        assert_eq!(units[0].unit, "NetworkManager-wait-online.service");
+        assert_eq!(units[0].duration_ms, 2410);
+        assert!(units[0].hint.is_some());
+        assert!(units[1].hint.is_some());
+        assert!(units[2].hint.is_none());
+
+        let dir = tempdir().unwrap();
+        fs::write(dir.path().join("big.bin"), vec![0u8; 4096]).unwrap();
+        fs::write(dir.path().join("small.txt"), b"hi").unwrap();
+        let report = diagnostics::analyze_storage(dir.path(), 5);
+        assert_eq!(report.total_bytes, 4098);
+        assert_eq!(report.largest_items[0].bytes, 4096);
+
+        let perms_raw = "[Context]\nshared=network;ipc;\nsockets=wayland;pulseaudio;\nfilesystems=home;\n";
+        let perms = diagnostics::parse_flatpak_permissions("org.mozilla.firefox", perms_raw);
+        assert_eq!(perms.app_id, "org.mozilla.firefox");
+        assert_eq!(perms.sections.get("Context").unwrap().len(), 3);
     }
 }

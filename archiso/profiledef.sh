@@ -35,6 +35,7 @@ file_permissions=(
     ["/usr/local/bin/veloce-cheatsheet"]="0:0:755"
     ["/usr/local/bin/veloce-clean"]="0:0:755"
     ["/usr/local/bin/veloce-clipboard"]="0:0:755"
+    ["/usr/local/bin/veloce-diagnostics"]="0:0:755"
     ["/usr/local/bin/veloce-doctor"]="0:0:755"
     ["/usr/local/bin/veloce-gamemode"]="0:0:755"
     ["/usr/local/bin/veloce-info"]="0:0:755"
