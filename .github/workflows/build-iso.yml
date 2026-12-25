@@ -1,0 +1,44 @@
+name: Build VeloceOS 6.0 AETHER KDE ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      with_aur:
+        description: "Prebuild AUR packages (paru-bin, bibata-cursor-theme-bin) into ISO"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space for ArchISO build
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Verify AETHER design tokens sync
+        run: python3 design-system/generate_tokens.py --check
+
+      - name: Build VeloceOS 6.0 AETHER KDE ISO (Docker Arch container)
+        run: |
+          FLAGS=(--docker)
+          if [ "${{ inputs.with_aur }}" = "true" ]; then
+            FLAGS+=(--with-aur)
+          fi
+          chmod +x build.sh
+          ./build.sh "${FLAGS[@]}"
+          ls -lh out/
+
+      - name: Upload ISO & SHA256 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: veloceos-aether-kde-iso
+          path: |
+            out/veloceos-aether-kde-*.iso
+            out/veloceos-aether-kde-*.iso.sha256
+          retention-days: 14
