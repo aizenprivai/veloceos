@@ -1,6 +1,9 @@
 name: Build VeloceOS 6.0 AETHER KDE ISO
 
 on:
+  push:
+    tags:
+      - "iso-*"
   workflow_dispatch:
     inputs:
       with_aur:
