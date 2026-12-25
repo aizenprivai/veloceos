@@ -63,7 +63,7 @@ if [ -n "$USE_CONTAINER" ]; then
         -w /build \
         archlinux:latest \
         bash -euo pipefail -c '
-            pacman -Syu --noconfirm --needed archiso grub syslinux squashfs-tools libisoburn dosfstools mtools git base-devel
+            pacman -Syu --noconfirm --needed archiso grub syslinux squashfs-tools libisoburn dosfstools mtools git base-devel rust python
             ./build.sh "$@"
         ' _ "${EXTRA_FLAGS[@]}"
 fi
@@ -98,6 +98,23 @@ cleanup() {
 trap cleanup EXIT
 
 cp -a "${PROFILE_DIR}/." "$STAGED_PROFILE/"
+
+# Verify centralized AETHER design tokens are in sync before building
+if command -v python3 >/dev/null 2>&1 && [ -f "${SCRIPT_DIR}/design-system/generate_tokens.py" ]; then
+    echo "==> Verifying AETHER design tokens sync..."
+    python3 "${SCRIPT_DIR}/design-system/generate_tokens.py" --check
+fi
+
+# Compile and bundle native Rust `velo` CLI + shell completions into ISO
+if command -v cargo >/dev/null 2>&1 && [ -f "${SCRIPT_DIR}/Cargo.toml" ]; then
+    echo "==> Building native Rust velo CLI (release)..."
+    (cd "$SCRIPT_DIR" && cargo build --release -p velo-cli)
+    install -Dm755 "${SCRIPT_DIR}/target/release/velo" "${STAGED_PROFILE}/airootfs/usr/local/bin/velo"
+    mkdir -p "${STAGED_PROFILE}/airootfs/usr/share/zsh/site-functions" \
+             "${STAGED_PROFILE}/airootfs/usr/share/bash-completion/completions"
+    "${SCRIPT_DIR}/target/release/velo" completions zsh > "${STAGED_PROFILE}/airootfs/usr/share/zsh/site-functions/_velo"
+    "${SCRIPT_DIR}/target/release/velo" completions bash > "${STAGED_PROFILE}/airootfs/usr/share/bash-completion/completions/velo"
+fi
 
 # Optional: Prebuild paru-bin, orchis-theme, and bibata-cursor-theme as non-root builder user
 if [ "$WITH_AUR" -eq 1 ]; then
