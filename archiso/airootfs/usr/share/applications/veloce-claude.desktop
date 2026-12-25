@@ -2,7 +2,7 @@
 Type=Application
 Name=Claude Code
 Comment=Agent de developpement Claude Code
-Exec=kitty -e /usr/local/bin/veloce-ai launch-claude-full
+Exec=/usr/local/bin/veloce-terminal -e /usr/local/bin/veloce-ai launch-claude-full
 Icon=utilities-terminal
 Terminal=false
 Categories=Development;

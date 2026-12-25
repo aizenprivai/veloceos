@@ -1,6 +1,0 @@
-@import "quick.rasi"
-window { width: 820px; }
-listview { columns: 2; lines: 2; spacing: 12px; }
-element { orientation: vertical; padding: 10px; }
-element-icon { size: 170px; horizontal-align: 0.5; margin: 0 0 8px 0; }
-element-text { horizontal-align: 0.5; }

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# VeloceOS -> VeloceOS 6.0 — AETHER archiso profile definition
+# VeloceOS 6.0 — AETHER KDE archiso profile definition
 
-iso_name="veloceos-aether"
+iso_name="veloceos-aether-kde"
 iso_label="VELOCEOS_60"
 iso_publisher="VeloceOS <https://github.com/aizenprivai/veloceos>"
-iso_application="VeloceOS 6.0 — AETHER (Arch Linux Live & Install Media)"
+iso_application="VeloceOS 6.0 — AETHER KDE (Arch Linux Live & Install Media)"
 iso_version="6.0"
 install_dir="arch"
 buildmodes=('iso')
@@ -31,7 +31,6 @@ file_permissions=(
     ["/usr/local/bin/veloce-ai"]="0:0:755"
     ["/usr/local/bin/veloce-ai-scratchpad"]="0:0:755"
     ["/usr/local/bin/veloce-ask"]="0:0:755"
-    ["/usr/local/bin/veloce-autostart"]="0:0:755"
     ["/usr/local/bin/veloce-cheatsheet"]="0:0:755"
     ["/usr/local/bin/veloce-clean"]="0:0:755"
     ["/usr/local/bin/veloce-clipboard"]="0:0:755"
@@ -46,18 +45,15 @@ file_permissions=(
     ["/usr/local/bin/veloce-llm"]="0:0:755"
     ["/usr/local/bin/veloce-new-cmd"]="0:0:755"
     ["/usr/local/bin/veloce-nightlight"]="0:0:755"
-    ["/usr/local/bin/veloce-osd"]="0:0:755"
+    ["/usr/local/bin/veloce-plasma-init"]="0:0:755"
     ["/usr/local/bin/veloce-powermenu"]="0:0:755"
     ["/usr/local/bin/veloce-powerprofile"]="0:0:755"
     ["/usr/local/bin/veloce-powerwatch"]="0:0:755"
     ["/usr/local/bin/veloce-screenshot"]="0:0:755"
-    ["/usr/local/bin/veloce-session"]="0:0:755"
     ["/usr/local/bin/veloce-settings"]="0:0:755"
     ["/usr/local/bin/veloce-snapshot"]="0:0:755"
     ["/usr/local/bin/veloce-store"]="0:0:755"
     ["/usr/local/bin/veloce-update"]="0:0:755"
     ["/usr/local/bin/veloce-wallpaper"]="0:0:755"
-    ["/usr/local/bin/veloce-waybar-ai"]="0:0:755"
     ["/usr/local/bin/veloce-wifi"]="0:0:755"
-    ["/etc/skel/.config/labwc/autostart"]="0:0:755"
 )

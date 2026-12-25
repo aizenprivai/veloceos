@@ -125,7 +125,7 @@ install_paru() {
 
 toggle_ai_sudo() {
     local sudo_file="/etc/sudoers.d/veloce-ai-admin"
-    if sudo -n test -f /etc/sudoers.d/veloce-live 2>/dev/null; then
+    if sudo -n test -f /etc/sudoers.d/veloceos-live 2>/dev/null; then
         echo -e "${C_YELLOW}Tu es en session Live (sudo sans mot de passe deja actif).${C_RESET}"
         return 0
     fi
@@ -189,7 +189,7 @@ while true; do
     if systemctl is-active --quiet ollama.service 2>/dev/null; then OLL_ST="${C_GREEN}ACTIF${C_RESET}"; else OLL_ST="${C_YELLOW}Arrêté${C_RESET}"; fi
     if command -v paru >/dev/null 2>&1; then PAR_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else PAR_ST="${C_YELLOW}À installer${C_RESET}"; fi
 
-    if sudo -n test -f /etc/sudoers.d/veloce-live 2>/dev/null; then
+    if sudo -n test -f /etc/sudoers.d/veloceos-live 2>/dev/null; then
         SUDO_ST="${C_GREEN}ACTIF (Live)${C_RESET}"
     elif sudo -n test -f /etc/sudoers.d/veloce-ai-admin 2>/dev/null; then
         SUDO_ST="${C_GREEN}ACTIF${C_RESET}"

@@ -1,0 +1,8 @@
+[Mouse]
+cursorSize=24
+cursorTheme=__VELOCEOS_CURSOR_THEME__
+
+[Libinput]
+NaturalScroll=true
+TapToClick=true
+DisableWhileTyping=true

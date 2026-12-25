@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Raccourcis VeloceOS
-Comment=Aide-mémoire des raccourcis clavier Hyprland & CLI
+Comment=Aide-mémoire des raccourcis clavier KDE Plasma 6 & CLI
 Exec=/usr/local/bin/veloce-cheatsheet --from-menu
 Icon=preferences-desktop-keyboard-shortcuts
 Terminal=false

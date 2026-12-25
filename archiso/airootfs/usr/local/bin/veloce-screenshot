@@ -1,20 +1,22 @@
 #!/bin/sh
-# VeloceOS 6.0 — Screenshot Tool (Print / Super+Shift+S)
+# VeloceOS 6.0 — AETHER KDE Native Screenshot Tool (Spectacle)
 DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$DIR"
 FILE="${DIR}/veloceos-$(date '+%Y%m%d-%H%M%S').png"
 
+if ! command -v spectacle >/dev/null 2>&1; then
+    notify-send -u critical "Capture d'écran" "Spectacle n'est pas installé." 2>/dev/null || true
+    exit 1
+fi
+
 case "${1:-full}" in
     area)
-        GEOM="$(slurp 2>/dev/null)" || exit 0
-        grim -g "$GEOM" "$FILE"
+        exec spectacle -r -b -c -n -o "$FILE"
+        ;;
+    window)
+        exec spectacle -a -b -c -n -o "$FILE"
         ;;
     *)
-        grim "$FILE"
+        exec spectacle -f -b -c -n -o "$FILE"
         ;;
 esac
-
-if [ -f "$FILE" ]; then
-    wl-copy < "$FILE" 2>/dev/null || true
-    notify-send -t 2500 "Capture d'ecran" "Enregistree et copiee : $(basename "$FILE")" 2>/dev/null || true
-fi

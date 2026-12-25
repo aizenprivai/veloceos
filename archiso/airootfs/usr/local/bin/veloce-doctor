@@ -4,10 +4,10 @@ set -u
 
 C_RESET='\033[0m'
 C_BOLD='\033[1m'
-C_ICE='\033[38;2;158;192;230m'
-C_GREEN='\033[38;2;110;231;183m'
-C_YELLOW='\033[38;2;245;194;107m'
-C_RED='\033[38;2;239;107;107m'
+C_ICE='\033[38;2;27;69;196m'
+C_GREEN='\033[38;2;56;178;142m'
+C_YELLOW='\033[38;2;229;169;60m'
+C_RED='\033[38;2;230;46;45m'
 
 ok()   { printf "  %b✓%b %s\n" "$C_GREEN" "$C_RESET" "$1"; }
 warn() { printf "  %b⚠%b %s\n" "$C_YELLOW" "$C_RESET" "$1"; }
@@ -80,13 +80,17 @@ if command -v ufw >/dev/null 2>&1; then
     ok "Pare-feu UFW : ${UFW_ST}"
 fi
 
-# 5. Desktop & Portals
-echo -e "\n${C_BOLD}[Bureau Wayland & Portails]${C_RESET}"
+# 5. Desktop & Portals (KDE Plasma 6 Wayland)
+echo -e "\n${C_BOLD}[Bureau KDE Plasma 6 & Portails]${C_RESET}"
 ok "Session : ${XDG_CURRENT_DESKTOP:-non definie} (${XDG_SESSION_TYPE:-tty})"
-if systemctl --user is-active --quiet xdg-desktop-portal-hyprland.service 2>/dev/null; then
-    ok "xdg-desktop-portal-hyprland actif"
-elif [ "${XDG_CURRENT_DESKTOP:-}" = "Hyprland" ]; then
-    warn "xdg-desktop-portal-hyprland inactif"
+if systemctl --user is-active --quiet plasma-xdg-desktop-portal-kde.service 2>/dev/null || \
+   pgrep -x xdg-desktop-portal-kde >/dev/null 2>&1; then
+    ok "xdg-desktop-portal-kde actif"
+elif [ "${XDG_CURRENT_DESKTOP:-}" = "KDE" ]; then
+    warn "xdg-desktop-portal-kde inactif"
+fi
+if pgrep -x kwin_wayland >/dev/null 2>&1; then
+    ok "Compositeur KWin Wayland actif"
 fi
 
 # 6. Pacnew & Battery

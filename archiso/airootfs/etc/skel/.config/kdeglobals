@@ -1,0 +1,26 @@
+[General]
+ColorScheme=BreezeDark
+AccentColor=16,52,166
+TerminalApplication=konsole
+TerminalService=org.kde.konsole.desktop
+font=Inter,10,-1,5,400,0,0,0,0,0
+fixed=JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0
+menuFont=Inter,10,-1,5,400,0,0,0,0,0
+smallestReadableFont=Inter,8,-1,5,400,0,0,0,0,0
+toolBarFont=Inter,10,-1,5,400,0,0,0,0,0
+
+[Icons]
+Theme=Papirus-Dark
+
+[KDE]
+AnimationDurationFactor=0.65
+LookAndFeelPackage=org.kde.breezedark.desktop
+SingleClick=false
+
+[WM]
+activeBackground=14,21,35
+activeBlend=16,52,166
+activeForeground=238,242,248
+inactiveBackground=8,11,18
+inactiveBlend=45,67,99
+inactiveForeground=94,122,153

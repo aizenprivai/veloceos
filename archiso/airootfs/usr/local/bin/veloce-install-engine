@@ -345,35 +345,37 @@ def install(cfg: dict):
         with open(os.path.join(TARGET_MNT, "etc", "locale.conf"), "w", encoding="utf-8") as f:
             f.write(f"LANG={locale_val}\n")
 
-        # Persist keyboard layout into /etc/skel for the new user
-        skel_hl = os.path.join(TARGET_MNT, "etc", "skel", ".config", "hypr", "hyprland.lua")
-        if os.path.isfile(skel_hl):
-            txt = open(skel_hl, encoding="utf-8").read()
-            txt = re.sub(r'(?m)kb_layout\s*=\s*"[^"]*"', f'kb_layout    = "{kb_layout}"', txt)
-            txt = re.sub(r'(?m)kb_variant\s*=\s*"[^"]*"', f'kb_variant   = "{kb_variant}"', txt)
-            with open(skel_hl, "w", encoding="utf-8") as f:
-                f.write(txt)
+        # Persist keyboard layout into /etc/skel/.config/kxkbrc for KDE Plasma 6
+        skel_kxkb = os.path.join(TARGET_MNT, "etc", "skel", ".config", "kxkbrc")
+        os.makedirs(os.path.dirname(skel_kxkb), exist_ok=True)
+        with open(skel_kxkb, "w", encoding="utf-8") as f:
+            f.write(
+                "[Layout]\n"
+                "DisplayNames=\n"
+                f"LayoutList={kb_layout}\n"
+                "Model=pc105\n"
+                "ResetOldOptions=false\n"
+                "Use=true\n"
+                f"VariantList={kb_variant}\n"
+            )
 
-        skel_lab = os.path.join(TARGET_MNT, "etc", "skel", ".config", "labwc", "environment")
-        if os.path.isfile(skel_lab):
-            txt = open(skel_lab, encoding="utf-8").read()
-            txt = re.sub(r"(?m)^XKB_DEFAULT_LAYOUT=.*$", f"XKB_DEFAULT_LAYOUT={kb_layout}", txt)
-            txt = re.sub(r"(?m)^XKB_DEFAULT_VARIANT=.*$", f"XKB_DEFAULT_VARIANT={kb_variant}", txt)
-            with open(skel_lab, "w", encoding="utf-8") as f:
-                f.write(txt)
-
-        # Greetd installed config
-        greetd_inst = os.path.join(TARGET_MNT, "etc", "greetd", "config.installed.toml")
-        greetd_cfg = os.path.join(TARGET_MNT, "etc", "greetd", "config.toml")
-        if os.path.isfile(greetd_inst):
-            shutil.copy2(greetd_inst, greetd_cfg)
-        if autologin and os.path.isfile(greetd_cfg):
-            with open(greetd_cfg, "a", encoding="utf-8") as f:
-                f.write(f'\n[initial_session]\ncommand = "/usr/local/bin/veloce-session"\nuser = "{username}"\n')
+        # SDDM installed config (replaces live autologin)
+        sddm_dir = os.path.join(TARGET_MNT, "etc", "sddm.conf.d")
+        sddm_live = os.path.join(sddm_dir, "10-veloceos-live.conf")
+        sddm_inst = os.path.join(sddm_dir, "10-veloceos.conf.installed")
+        sddm_cfg = os.path.join(sddm_dir, "10-veloceos.conf")
+        if os.path.lexists(sddm_live):
+            os.unlink(sddm_live)
+        if os.path.isfile(sddm_inst):
+            shutil.copy2(sddm_inst, sddm_cfg)
+            os.unlink(sddm_inst)
+        if autologin and os.path.isfile(sddm_cfg):
+            with open(sddm_cfg, "a", encoding="utf-8") as f:
+                f.write(f"\n[Autologin]\nUser={username}\nSession=plasma\nRelogin=false\n")
 
         # Strictly harden installed system
         for remove_rel in (
-            "etc/sudoers.d/veloce-live",
+            "etc/sudoers.d/veloceos-live",
             "etc/polkit-1/rules.d/50-veloceos-live.rules",
             "usr/share/applications/veloce-install.desktop",
             "etc/systemd/system/multi-user.target.wants/veloceos-live-record.service",
@@ -382,10 +384,6 @@ def install(cfg: dict):
             p_rem = os.path.join(TARGET_MNT, remove_rel)
             if os.path.lexists(p_rem):
                 os.unlink(p_rem)
-
-        # Strict Hyprlock PAM (no nullok)
-        with open(os.path.join(TARGET_MNT, "etc", "pam.d", "hyprlock"), "w", encoding="utf-8") as f:
-            f.write("# VeloceOS 6.0 — Strict PAM authentication for Hyprlock\nauth include system-auth\n")
 
         # Hardened Polkit NetworkManager rule (enforces subject.active && subject.local)
         net_polkit = os.path.join(TARGET_MNT, "etc", "polkit-1", "rules.d", "50-veloceos-network.rules")

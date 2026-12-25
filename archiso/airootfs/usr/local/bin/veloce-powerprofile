@@ -1,6 +1,5 @@
 #!/bin/sh
-# VeloceOS 6.0 — Power Profile Switcher
-MY_UID="$(id -u)"
+# VeloceOS 6.0 — AETHER KDE Power Profile Switcher
 CURRENT="$(powerprofilesctl get 2>/dev/null || echo balanced)"
 
 case "${1:-cycle}" in
@@ -14,8 +13,7 @@ case "${1:-cycle}" in
             NEXT="balanced"
             powerprofilesctl set "$NEXT" 2>/dev/null || true
         fi
-        pkill -u "$MY_UID" -RTMIN+9 waybar 2>/dev/null || true
-        notify-send -t 2000 "Profil d'energie" "Actif : ${NEXT}" 2>/dev/null || true
+        notify-send -t 2000 "Profil d'énergie" "Actif : ${NEXT}" 2>/dev/null || true
         ;;
     status)
         printf '%s\n' "$CURRENT"

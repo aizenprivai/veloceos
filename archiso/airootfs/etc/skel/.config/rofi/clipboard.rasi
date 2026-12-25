@@ -1,3 +1,0 @@
-@import "veloce.rasi"
-window { width: 640px; }
-listview { lines: 10; }

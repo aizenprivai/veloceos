@@ -1,36 +1,10 @@
 #!/bin/sh
-# VeloceOS 6.0 — Responsive Power Menu (Super+Escape)
-# Computes wlogout margins proportionally to monitor resolution (720p -> 4K safe).
+# VeloceOS 6.0 — AETHER KDE Power Menu (Native Plasma LogoutPrompt)
 
-MY_UID="$(id -u)"
-if pgrep -u "$MY_UID" -x wlogout >/dev/null 2>&1; then
-    pkill -u "$MY_UID" -x wlogout
-    exit 0
-fi
-
-if command -v wlogout >/dev/null 2>&1; then
-    # Derive responsive margins (~28% vertical, ~18% horizontal) from active monitor
-    W=1920
-    H=1080
-    if command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
-        MON="$(hyprctl monitors -j 2>/dev/null | jq -r '(.[] | select(.focused) // .[0]) | "\(.width) \(.height) \(.scale)"' 2>/dev/null || true)"
-        if [ -n "$MON" ]; then
-            W="$(printf '%s' "$MON" | awk '{printf "%d", $1 / ($3 > 0 ? $3 : 1)}')"
-            H="$(printf '%s' "$MON" | awk '{printf "%d", $2 / ($3 > 0 ? $3 : 1)}')"
-        fi
+for qdb in qdbus6 qdbus-qt6 qdbus; do
+    if command -v "$qdb" >/dev/null 2>&1; then
+        exec "$qdb" org.kde.LogoutPrompt /LogoutPrompt promptAll
     fi
-    MV=$(( H * 30 / 100 ))
-    MH=$(( W * 16 / 100 ))
-    [ "$MV" -lt 80 ] && MV=80
-    [ "$MH" -lt 80 ] && MH=80
-    exec wlogout -b 5 -T "$MV" -B "$MV" -L "$MH" -R "$MH"
-fi
+done
 
-CHOICE="$(printf "Verrouiller\nVeille\nDéconnexion\nRedémarrer\nÉteindre\n" | rofi -dmenu -i -p "Alimentation" -theme "$HOME/.config/rofi/powermenu.rasi")"
-case "$CHOICE" in
-    Verrouiller)  exec hyprlock --grace 2 ;;
-    Veille)       exec systemctl suspend ;;
-    Déconnexion)  loginctl terminate-user "$USER" ;;
-    Redémarrer)   exec systemctl reboot ;;
-    Éteindre)     exec systemctl poweroff ;;
-esac
+exec loginctl lock-session

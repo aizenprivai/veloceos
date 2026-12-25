@@ -1,0 +1,13 @@
+# VeloceOS 6.0 — AETHER KDE · Installed System SDDM Configuration (Wayland)
+[General]
+DisplayServer=wayland
+GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
+
+[Wayland]
+CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1
+
+[Theme]
+Current=breeze
+CursorTheme=__VELOCEOS_CURSOR_THEME__
+CursorSize=24
+Font=Inter,10,-1,5,400,0,0,0,0,0

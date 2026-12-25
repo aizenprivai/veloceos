@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# =============================================================================
+# VeloceOS 6.0 — AETHER KDE First-Login Plasma 6 Layout Initializer
+# Configures the single floating bottom dock, default AETHER wallpaper, and
+# discreet frosted-glass desktop widgets once per user profile.
+# =============================================================================
+set -u
+
+MARKER="${XDG_CONFIG_HOME:-$HOME/.config}/veloce/.plasma-initialized"
+if [ -f "$MARKER" ]; then
+    exit 0
+fi
+
+mkdir -p "$(dirname "$MARKER")" "$HOME/.config/veloce/commands" "$HOME/Pictures/Wallpapers" "$HOME/Pictures/Screenshots"
+
+# Wait briefly for plasmashell DBus interface to become available
+QDBUS=""
+for candidate in qdbus6 qdbus-qt6 qdbus; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        QDBUS="$candidate"
+        break
+    fi
+done
+
+if [ -n "$QDBUS" ]; then
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        if "$QDBUS" org.kde.plasmashell /PlasmaShell >/dev/null 2>&1; then
+            break
+        fi
+        sleep 0.5
+    done
+
+    # Apply default AETHER wallpaper
+    WALL="/usr/share/backgrounds/veloceos/01-aether-horizon.png"
+    if [ -f "$WALL" ] && command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
+        plasma-apply-wallpaperimage "$WALL" >/dev/null 2>&1 || true
+    fi
+
+    # Configure single floating bottom dock + discreet desktop widgets via Plasma scripting
+    LAYOUT_JS='
+var existing = panels();
+for (var i = 0; i < existing.length; i++) {
+    existing[i].remove();
+}
+
+var dock = new Panel("org.kde.panel");
+dock.location = "bottom";
+dock.alignment = "center";
+dock.lengthMode = "fit";
+dock.floating = true;
+dock.hiding = "none";
+dock.height = 52;
+
+var launcher = dock.addWidget("org.kde.plasma.kickoff");
+launcher.currentConfigGroup = ["General"];
+launcher.writeConfig("icon", "/usr/share/veloceos/logo.svg");
+
+var tasks = dock.addWidget("org.kde.plasma.icontasks");
+tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("launchers", [
+    "applications:org.kde.dolphin.desktop",
+    "applications:org.kde.konsole.desktop",
+    "applications:firefox.desktop",
+    "applications:veloce-settings.desktop",
+    "applications:veloce-ai.desktop"
+]);
+
+dock.addWidget("org.kde.plasma.marginsseparator");
+dock.addWidget("org.kde.plasma.systemtray");
+
+var clock = dock.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("showDate", false);
+
+var allDesktops = desktops();
+if (allDesktops.length > 0) {
+    var d = allDesktops[0];
+    d.addWidget("org.kde.plasma.digitalclock", 48, 48, 220, 96);
+    d.addWidget("org.kde.plasma.systemmonitor.cpu", 48, 156, 220, 120);
+}
+'
+    "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$LAYOUT_JS" >/dev/null 2>&1 || true
+fi
+
+touch "$MARKER"
+notify-send -t 3600 "VeloceOS 6.0 — AETHER KDE" "Prêt — Super+Espace (Command Palette) · Super+W (Konsole) · Super+E (Dolphin)" 2>/dev/null || true

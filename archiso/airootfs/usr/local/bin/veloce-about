@@ -83,9 +83,9 @@ class AboutWindow(Gtk.Window):
         card.pack_start(sec, False, False, 0)
 
         grid = Gtk.Grid(column_spacing=18, row_spacing=7)
-        wm = os.environ.get("XDG_CURRENT_DESKTOP", "Hyprland")
+        wm = os.environ.get("XDG_CURRENT_DESKTOP", "KDE Plasma 6")
         rows = [
-            ("Système", "VeloceOS 6.0 — AETHER (Arch Linux Rolling)"),
+            ("Système", "VeloceOS 6.0 — AETHER KDE (Arch Linux Rolling)"),
             ("Noyau", platform.release()),
             ("Compositeur", f"{wm} · Wayland"),
             ("Processeur", cmd_out(["bash", "-c", "lscpu | awk -F: '/Model name/ {gsub(/^[ \\t]+/,\"\",$2); print $2; exit}'"])),

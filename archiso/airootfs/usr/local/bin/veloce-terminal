@@ -1,27 +1,19 @@
 #!/usr/bin/env bash
 # =============================================================================
-# VeloceOS 6.0 — AETHER Bulletproof Terminal Launcher (`veloce-terminal`)
-# Ensures Kitty / Terminal ALWAYS launches reliably on Hyprland, Labwc, and VMs.
+# VeloceOS 6.0 — AETHER KDE Terminal Launcher (`veloce-terminal`)
+# Launches Konsole natively on KDE Plasma 6, with clean fallbacks.
 # =============================================================================
 set -u
 
-export TERM="${TERM:-xterm-kitty}"
-
-# Detect virtualization or software-rendering fallback automatically
-if systemd-detect-virt --quiet 2>/dev/null || [ "${WLR_RENDERER_ALLOW_SOFTWARE:-0}" = "1" ]; then
-    export LIBGL_ALWAYS_SOFTWARE=1
+if command -v konsole >/dev/null 2>&1; then
+    exec konsole "$@"
 fi
 
-if command -v kitty >/dev/null 2>&1; then
-    exec kitty "$@"
-fi
-
-# Fallback chain if kitty were ever uninstalled
-for term_bin in foot alacritty ghostty wezterm xterm; do
+for term_bin in alacritty foot wezterm xterm; do
     if command -v "$term_bin" >/dev/null 2>&1; then
         exec "$term_bin" "$@"
     fi
 done
 
-notify-send -u critical "VeloceOS Terminal" "Aucun émulateur de terminal trouvé (installez kitty)." 2>/dev/null || true
+notify-send -u critical "VeloceOS Terminal" "Aucun émulateur de terminal trouvé (installez konsole)." 2>/dev/null || true
 exit 1

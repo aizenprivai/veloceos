@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# VeloceOS 6.0 — Live & Persistent Keyboard Layout Switcher (`veloce keymap <layout> [variant]`)
-# Uses Hyprland 0.57+ Lua `hyprctl eval 'hl.config(...)'` (clears empty variant reliably)
-# and updates hyprland.lua, labwc/environment, and optionally /etc/vconsole.conf.
+# VeloceOS 6.0 — AETHER KDE Live & Persistent Keyboard Layout Switcher
 set -euo pipefail
 
 LAYOUT="${1:-}"
@@ -22,29 +20,36 @@ if [ -n "$VARIANT" ] && ! [[ "$VARIANT" =~ ^[a-z0-9_-]{1,24}$ ]]; then
     exit 1
 fi
 
-# 1. Persist in ~/.config/hypr/hyprland.lua
-HL_CFG="$HOME/.config/hypr/hyprland.lua"
-if [ -f "$HL_CFG" ]; then
-    sed -i -E "s|(kb_layout[[:space:]]*=[[:space:]]*)\"[^\"]*\"|\1\"${LAYOUT}\"|" "$HL_CFG"
-    sed -i -E "s|(kb_variant[[:space:]]*=[[:space:]]*)\"[^\"]*\"|\1\"${VARIANT}\"|" "$HL_CFG"
+# 1. Persist in KDE Plasma 6 kxkbrc
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file kxkbrc --group Layout --key Use true
+    kwriteconfig6 --file kxkbrc --group Layout --key LayoutList "$LAYOUT"
+    kwriteconfig6 --file kxkbrc --group Layout --key VariantList "$VARIANT"
+else
+    KXKB="$HOME/.config/kxkbrc"
+    mkdir -p "$(dirname "$KXKB")"
+    cat > "$KXKB" <<EOF
+[Layout]
+DisplayNames=
+LayoutList=${LAYOUT}
+Model=pc105
+ResetOldOptions=false
+Use=true
+VariantList=${VARIANT}
+EOF
 fi
 
-# 2. Persist in ~/.config/labwc/environment
-LAB_ENV="$HOME/.config/labwc/environment"
-if [ -f "$LAB_ENV" ]; then
-    sed -i -E "s|^XKB_DEFAULT_LAYOUT=.*|XKB_DEFAULT_LAYOUT=${LAYOUT}|" "$LAB_ENV"
-    sed -i -E "s|^XKB_DEFAULT_VARIANT=.*|XKB_DEFAULT_VARIANT=${VARIANT}|" "$LAB_ENV"
-fi
+# 2. Reload KWin / KDE keyboard daemon live
+for qdb in qdbus6 qdbus-qt6 qdbus; do
+    if command -v "$qdb" >/dev/null 2>&1; then
+        "$qdb" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+        break
+    fi
+done
 
-# 3. Apply live in Hyprland 0.57+ via Lua eval (works cleanly even when clearing variant to "")
-if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
-    hyprctl eval "hl.config({ input = { kb_layout = \"${LAYOUT}\", kb_variant = \"${VARIANT}\" } })" >/dev/null 2>&1 || \
-        hyprctl reload >/dev/null 2>&1 || true
-fi
-
-# 4. Notify user
+# 3. Notify user
 if command -v notify-send >/dev/null 2>&1; then
     LABEL="${LAYOUT^^}${VARIANT:+ ($VARIANT)}"
-    notify-send -t 2800 "Clavier mis a jour" "Disposition activee : ${LABEL}" 2>/dev/null || true
+    notify-send -t 2800 "Clavier mis à jour" "Disposition activée : ${LABEL}" 2>/dev/null || true
 fi
-echo "✓ Clavier configure : ${LAYOUT}${VARIANT:+ (${VARIANT})}"
+echo "✓ Clavier configuré : ${LAYOUT}${VARIANT:+ (${VARIANT})}"

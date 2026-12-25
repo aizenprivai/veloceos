@@ -1,0 +1,10 @@
+[Desktop Entry]
+DefaultProfile=VeloceAETHER.profile
+
+[General]
+ConfigVersion=1
+
+[KonsoleWindow]
+RememberWindowSize=false
+ShowMenuBarByDefault=false
+UseSingleInstance=true

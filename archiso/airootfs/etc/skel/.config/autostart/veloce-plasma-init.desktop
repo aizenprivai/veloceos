@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VeloceOS Plasma Initializer
+Comment=Initialize VeloceOS AETHER floating bottom dock and defaults on first login
+Exec=/usr/local/bin/veloce-plasma-init
+OnlyShowIn=KDE;
+X-KDE-Autostart-Phase=2
+NoDisplay=true

@@ -1,8 +1,9 @@
 #!/bin/sh
-# VeloceOS 6.0 — Clipboard History Picker (Super+V)
-MY_UID="$(id -u)"
-if pgrep -u "$MY_UID" -x rofi >/dev/null 2>&1; then
-    pkill -u "$MY_UID" -x rofi
-    exit 0
-fi
-cliphist list | rofi -dmenu -i -p "Presse-papiers" -theme "$HOME/.config/rofi/clipboard.rasi" | cliphist decode | wl-copy
+# VeloceOS 6.0 — AETHER KDE Clipboard History (Native Plasma Klipper)
+
+for qdb in qdbus6 qdbus-qt6 qdbus; do
+    if command -v "$qdb" >/dev/null 2>&1; then
+        exec "$qdb" org.kde.klipper /klipper showKlipperPopupMenu
+    fi
+done
+exit 1

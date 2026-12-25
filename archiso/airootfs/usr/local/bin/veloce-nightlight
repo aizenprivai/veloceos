@@ -1,25 +1,46 @@
 #!/bin/sh
-# VeloceOS 6.0 — Night Light / Blue-Light Filter (Super+N)
-MY_UID="$(id -u)"
+# VeloceOS 6.0 — AETHER KDE Native Night Light Control (KWin NightColor)
+
+get_state() {
+    if command -v kreadconfig6 >/dev/null 2>&1; then
+        kreadconfig6 --file kwinrc --group NightColor --key Active --default false
+    else
+        echo "false"
+    fi
+}
+
+set_state() {
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+        kwriteconfig6 --file kwinrc --group NightColor --key Active "$1"
+        kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant
+        kwriteconfig6 --file kwinrc --group NightColor --key NightTemperature 4200
+        for qdb in qdbus6 qdbus-qt6 qdbus; do
+            if command -v "$qdb" >/dev/null 2>&1; then
+                "$qdb" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+                break
+            fi
+        done
+    fi
+}
 
 case "${1:-toggle}" in
     toggle)
-        if pgrep -u "$MY_UID" -x wlsunset >/dev/null 2>&1; then
-            pkill -u "$MY_UID" -x wlsunset
-            notify-send -t 2000 "Mode Nuit" "Filtre lumiere bleue desactive" 2>/dev/null || true
+        if [ "$(get_state)" = "true" ]; then
+            set_state false
+            notify-send -t 2000 "Mode Nuit" "Filtre lumière bleue désactivé" 2>/dev/null || true
         else
-            nohup wlsunset -t 4200 -T 6500 >/dev/null 2>&1 &
-            notify-send -t 2000 "Mode Nuit" "Filtre lumiere bleue active (4200K)" 2>/dev/null || true
+            set_state true
+            notify-send -t 2000 "Mode Nuit" "Filtre lumière bleue activé (4200K)" 2>/dev/null || true
         fi
         ;;
     on)
-        pgrep -u "$MY_UID" -x wlsunset >/dev/null 2>&1 || nohup wlsunset -t 4200 -T 6500 >/dev/null 2>&1 &
+        set_state true
         ;;
     off)
-        pkill -u "$MY_UID" -x wlsunset 2>/dev/null || true
+        set_state false
         ;;
     status)
-        if pgrep -u "$MY_UID" -x wlsunset >/dev/null 2>&1; then
+        if [ "$(get_state)" = "true" ]; then
             echo "on"
         else
             echo "off"

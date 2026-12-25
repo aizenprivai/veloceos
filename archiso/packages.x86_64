@@ -1,6 +1,6 @@
 # =============================================================================
-# VeloceOS 6.0 — Arch Linux Package Manifest (x86_64)
-# Universal AI-First Daily Driver: Intel + AMD + NVIDIA-open, Btrfs+Snapper
+# VeloceOS 6.0 — AETHER KDE · Arch Linux Package Manifest (x86_64)
+# Universal AI-First Daily Driver: KDE Plasma 6 (Wayland), Intel + AMD + NVIDIA
 # =============================================================================
 
 # --- Core Base, Dual Kernels & Microcode ---
@@ -44,22 +44,18 @@ libnewt
 systemd-sysvcompat
 sudo
 polkit
-hyprpolkitagent
 ufw
 zram-generator
 earlyoom
 networkmanager
 iwd
-nm-connection-editor
 bluez
 bluez-utils
-blueman
 pipewire
 pipewire-alsa
 pipewire-pulse
 pipewire-jack
 wireplumber
-pavucontrol
 power-profiles-daemon
 cups
 system-config-printer
@@ -85,34 +81,59 @@ nvidia-utils
 lib32-nvidia-utils
 egl-wayland
 
-# --- Hyprland 0.57+ (Lua) & Labwc Safe-Graphics Desktop ---
-hyprland
-hyprlock
-hypridle
-hyprpicker
+# --- KDE Plasma 6 (Wayland) Desktop & SDDM ---
+plasma-desktop
+kwin
+plasma-workspace
+plasma-nm
+plasma-pa
+powerdevil
+bluedevil
+kscreen
+kscreenlocker
+kde-gtk-config
+breeze
+breeze-gtk
+plasma-systemmonitor
+plasma-browser-integration
+kinfocenter
+kmenuedit
+kwallet-pam
+polkit-kde-agent
 xdg-desktop-portal
-xdg-desktop-portal-hyprland
+xdg-desktop-portal-kde
 xdg-desktop-portal-gtk
-labwc
-greetd
-greetd-tuigreet
-waybar
-rofi
-swaybg
-swaync
-cliphist
+sddm
+sddm-kcm
+flatpak-kcm
+qt5-wayland
+qt6-wayland
+qt6-5compat
+qt6-declarative
+qt6-multimedia
+qt6-svg
+qt6-virtualkeyboard
+
+# --- KDE Native Applications (Veloce Explorer, Konsole, Spectacle) ---
+konsole
+dolphin
+dolphin-plugins
+ark
+ffmpegthumbs
+kdegraphics-thumbnailers
+spectacle
+gwenview
+kcalc
+okular
+kate
+haruna
+kcolorchooser
+
+# --- Cross-Toolkit Theming, Fonts & Wayland Utilities ---
 wl-clipboard
-wlsunset
-wdisplays
-nwg-look
-grim
-slurp
-swappy
 libnotify
 brightnessctl
 playerctl
-qt5-wayland
-qt6-wayland
 gtk3
 gtk4
 python-gobject
@@ -127,7 +148,6 @@ noto-fonts-emoji
 firefox
 code
 neovim
-kitty
 zsh
 zsh-autosuggestions
 zsh-syntax-highlighting
@@ -161,15 +181,9 @@ unzip
 7zip
 flatpak
 
-# --- Core Desktop Apps & Gaming Readiness ---
-thunar
-thunar-archive-plugin
-file-roller
+# --- Filesystem Extras & Gaming Readiness ---
 gvfs
 gvfs-mtp
-galculator
-celluloid
-imv
 gamemode
 lib32-gamemode
 mangohud

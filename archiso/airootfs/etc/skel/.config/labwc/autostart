@@ -1,3 +1,0 @@
-#!/bin/sh
-# VeloceOS 6.0 — Labwc Safe-Graphics Autostart
-exec /usr/local/bin/veloce-autostart

@@ -1,3 +1,0 @@
-@import "quick.rasi"
-window { width: 380px; }
-listview { lines: 5; }

@@ -1,8 +1,8 @@
-name: VeloceOS 6.0 AETHER CI
+name: VeloceOS 6.0 AETHER KDE CI
 
 on:
   push:
-    branches: [main, arch-v6]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -15,11 +15,11 @@ jobs:
       - name: Install validators
         run: |
           sudo apt-get update
-          sudo apt-get install -y shellcheck lua5.4 desktop-file-utils libxml2-utils
+          sudo apt-get install -y shellcheck desktop-file-utils
 
       - name: ShellCheck all shell scripts (including customize_airootfs & profiledef)
         run: |
-          shellcheck -x build.sh archiso/profiledef.sh archiso/airootfs/root/customize_airootfs.sh archiso/airootfs/etc/skel/.config/labwc/autostart
+          shellcheck -x build.sh archiso/profiledef.sh archiso/airootfs/root/customize_airootfs.sh
           for f in archiso/airootfs/usr/local/bin/*; do
             [ -f "$f" ] || continue
             if head -n1 "$f" | grep -qE '^#!.*(bash|sh)$'; then
@@ -36,35 +36,42 @@ jobs:
             fi
           done
 
-      - name: Lua syntax check (Hyprland 0.57+ config)
-        run: luac5.4 -p archiso/airootfs/etc/skel/.config/hypr/hyprland.lua
-
       - name: Validate .desktop entries
-        run: desktop-file-validate archiso/airootfs/usr/share/applications/*.desktop
+        run: |
+          desktop-file-validate archiso/airootfs/usr/share/applications/*.desktop
+          desktop-file-validate archiso/airootfs/etc/skel/.config/autostart/*.desktop
 
-      - name: Validate JSON, JSONC, XML, Plymouth & archiso integrity
+      - name: Validate KDE Plasma 6 configs, SDDM, JSONC, Plymouth & archiso integrity
         run: |
           python3 - <<'PY'
-          import json, os, re, xml.etree.ElementTree as ET
+          import configparser, json, os, re
 
           def strip_jsonc(s):
-              # Strip // and /* */ comments only outside JSON string literals
               pattern = r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/'
               return re.sub(pattern, lambda m: m.group(1) or "", s, flags=re.S)
 
-          for path in (
-              "archiso/airootfs/etc/skel/.config/waybar/config.jsonc",
-              "archiso/airootfs/etc/skel/.config/waybar/config-labwc.jsonc",
-              "archiso/airootfs/etc/skel/.config/fastfetch/config.jsonc",
-              "archiso/airootfs/etc/skel/.config/swaync/config.json",
-          ):
-              json.loads(strip_jsonc(open(path, encoding="utf-8").read()))
+          json.loads(strip_jsonc(open("archiso/airootfs/etc/skel/.config/fastfetch/config.jsonc", encoding="utf-8").read()))
 
-          for path in (
-              "archiso/airootfs/etc/skel/.config/labwc/rc.xml",
-              "archiso/airootfs/etc/skel/.config/labwc/menu.xml",
-          ):
-              ET.parse(path)
+          # Verify KDE & SDDM INI configs exist and parse cleanly
+          kde_inis = (
+              "archiso/airootfs/etc/sddm.conf.d/10-veloceos-live.conf",
+              "archiso/airootfs/etc/sddm.conf.d/10-veloceos.conf.installed",
+              "archiso/airootfs/etc/skel/.config/kdeglobals",
+              "archiso/airootfs/etc/skel/.config/kwinrc",
+              "archiso/airootfs/etc/skel/.config/kcminputrc",
+              "archiso/airootfs/etc/skel/.config/kxkbrc",
+              "archiso/airootfs/etc/skel/.config/dolphinrc",
+              "archiso/airootfs/etc/skel/.config/konsolerc",
+              "archiso/airootfs/etc/skel/.config/kscreenlockerrc",
+              "archiso/airootfs/etc/skel/.config/kglobalshortcutsrc",
+              "archiso/airootfs/etc/skel/.local/share/konsole/VeloceAETHER.profile",
+              "archiso/airootfs/etc/skel/.local/share/konsole/VeloceAETHER.colorscheme",
+          )
+          for path in kde_inis:
+              assert os.path.isfile(path), f"Missing KDE/SDDM config: {path}"
+              cp = configparser.RawConfigParser(strict=False)
+              cp.read(path, encoding="utf-8")
+              assert cp.sections(), f"Empty INI config: {path}"
 
           # Verify every /usr/local/bin entry in profiledef.sh exists
           pdef = open("archiso/profiledef.sh", encoding="utf-8").read()
@@ -72,26 +79,22 @@ jobs:
               rel = "archiso/airootfs" + m.group(1)
               assert os.path.isfile(rel), f"Missing binary declared in profiledef.sh: {rel}"
 
-          # Verify zero legacy hyprctl keyword / plain-text hyprctl dispatch calls
-          for root, _, files in os.walk("archiso/airootfs"):
-              for fn in files:
-                  fp = os.path.join(root, fn)
-                  if fn.endswith((".png", ".jpg")):
-                      continue
-                  txt = open(fp, encoding="utf-8", errors="ignore").read()
-                  assert "hyprctl keyword" not in txt, f"Legacy hyprctl keyword found in {fp}"
-                  assert "hyprctl --batch" not in txt, f"Legacy hyprctl --batch keyword found in {fp}"
-                  for line in txt.splitlines():
-                      s = line.strip()
-                      if s.startswith(("#", "--", "//")):
-                          continue
-                      if "hyprctl dispatch" in s and "hl.dsp." not in s:
-                          raise AssertionError(f"Legacy non-Lua hyprctl dispatch in {fp}: {line}")
+          # Verify zero Hyprland / Labwc / Waybar / Rofi / SwayNC / greetd leftovers in packages.x86_64
+          pkgs = {
+              line.strip()
+              for line in open("archiso/packages.x86_64", encoding="utf-8")
+              if line.strip() and not line.strip().startswith("#")
+          }
+          forbidden = {"hyprland", "hyprlock", "hypridle", "hyprpicker", "hyprpolkitagent", "labwc", "greetd", "waybar", "rofi", "swaybg", "swaync", "thunar", "kitty"}
+          leaked = pkgs & forbidden
+          assert not leaked, f"Forbidden legacy packages still present: {sorted(leaked)}"
+          for req in ("plasma-desktop", "kwin", "sddm", "dolphin", "konsole", "spectacle", "xdg-desktop-portal-kde"):
+              assert req in pkgs, f"Required KDE Plasma 6 package missing: {req}"
 
           # Verify Plymouth AETHER sprites exist
           pdir = "archiso/airootfs/usr/share/plymouth/themes/veloce-aether"
           for asset in ("veloce-aether.plymouth", "veloce-aether.script", "bg-glow.png", "ring-outer.png", "ring-inner.png", "core-logo.png", "bar-track.png", "bar-fill.png", "lock-box.png", "bullet.png"):
               assert os.path.isfile(os.path.join(pdir, asset)), f"Missing Plymouth asset: {asset}"
 
-          print("All VeloceOS 6.0 AETHER config, archiso, Plymouth, and Hyprland 0.57 checks passed!")
+          print("All VeloceOS 6.0 AETHER KDE config, archiso, SDDM, and Plymouth checks passed!")
           PY

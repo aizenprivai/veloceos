@@ -1,4 +1,0 @@
-@import "veloce.rasi"
-* { font: "JetBrainsMono Nerd Font 10.5"; }
-window { width: 780px; }
-listview { lines: 14; }

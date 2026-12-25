@@ -34,14 +34,14 @@ def run_bg(cmd):
 
 
 def detect_current_keyboard_index():
-    hl_cfg = os.path.expanduser("~/.config/hypr/hyprland.lua")
-    if not os.path.isfile(hl_cfg):
+    kxkb = os.path.expanduser("~/.config/kxkbrc")
+    if not os.path.isfile(kxkb):
         return 0
-    txt = open(hl_cfg, encoding="utf-8", errors="ignore").read()
-    m_lay = re.search(r'kb_layout\s*=\s*"([^"]*)"', txt)
-    m_var = re.search(r'kb_variant\s*=\s*"([^"]*)"', txt)
-    lay = m_lay.group(1) if m_lay else "fr"
-    var = m_var.group(1) if m_var else ""
+    txt = open(kxkb, encoding="utf-8", errors="ignore").read()
+    m_lay = re.search(r'(?m)^LayoutList=([^,\n]*)', txt)
+    m_var = re.search(r'(?m)^VariantList=([^,\n]*)', txt)
+    lay = m_lay.group(1).strip() if m_lay and m_lay.group(1).strip() else "fr"
+    var = m_var.group(1).strip() if m_var else ""
     for idx, (k_lay, k_var, _) in enumerate(KEYBOARDS):
         if k_lay == lay and k_var == var:
             return idx
@@ -62,7 +62,7 @@ class SettingsWindow(Gtk.Window):
         hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
         hb.set_title("Paramètres VeloceOS")
-        hb.set_subtitle("Arch Linux · Hyprland · Btrfs")
+        hb.set_subtitle("Arch Linux · KDE Plasma 6 · Btrfs")
         self.set_titlebar(hb)
 
         scroll = Gtk.ScrolledWindow()
@@ -95,10 +95,10 @@ class SettingsWindow(Gtk.Window):
         ai_card = self.make_card("IA & maintenance Arch (Btrfs + Snapper)")
         g_ai = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
         ai_actions = [
-            ("VeloceOS AI Hub", ["kitty", "-e", "/usr/local/bin/veloce-ai"]),
-            ("Mise à jour sécurisée", ["kitty", "--hold", "-e", "/usr/local/bin/veloce-update"]),
-            ("Snapshots Btrfs", ["kitty", "--hold", "-e", "/usr/local/bin/veloce-snapshot", "list"]),
-            ("Diagnostics (doctor)", ["kitty", "--hold", "-e", "/usr/local/bin/veloce-doctor"]),
+            ("VeloceOS AI Hub", ["/usr/local/bin/veloce-terminal", "-e", "/usr/local/bin/veloce-ai"]),
+            ("Mise à jour sécurisée", ["/usr/local/bin/veloce-terminal", "--hold", "-e", "/usr/local/bin/veloce-update"]),
+            ("Snapshots Btrfs", ["/usr/local/bin/veloce-terminal", "--hold", "-e", "/usr/local/bin/veloce-snapshot", "list"]),
+            ("Diagnostics (doctor)", ["/usr/local/bin/veloce-terminal", "--hold", "-e", "/usr/local/bin/veloce-doctor"]),
         ]
         for idx, (lbl, cmd) in enumerate(ai_actions):
             b = Gtk.Button(label=lbl)
@@ -126,12 +126,12 @@ class SettingsWindow(Gtk.Window):
         hw_card = self.make_card("Écrans, audio, réseau & apparence")
         g_hw = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
         hw_actions = [
-            ("Wi-Fi", ["/usr/local/bin/veloce-wifi"]),
-            ("Bluetooth", ["blueman-manager"]),
-            ("Audio", ["pavucontrol"]),
-            ("Écrans", ["wdisplays"]),
-            ("Fonds d'écran", ["/usr/local/bin/veloce-wallpaper"]),
-            ("Thèmes GTK", ["nwg-look"]),
+            ("Wi-Fi", ["kcmshell6", "kcm_networkmanagement"]),
+            ("Bluetooth", ["kcmshell6", "kcm_bluetooth"]),
+            ("Audio", ["kcmshell6", "kcm_pulseaudio"]),
+            ("Écrans", ["kcmshell6", "kcm_kscreen"]),
+            ("Fonds d'écran", ["kcmshell6", "kcm_wallpaper"]),
+            ("Apparence KDE", ["kcmshell6", "kcm_lookandfeel"]),
         ]
         for idx, (lbl, cmd) in enumerate(hw_actions):
             b = Gtk.Button(label=lbl)
@@ -179,7 +179,6 @@ class SettingsWindow(Gtk.Window):
                     ctx.add_class("active-pill")
                 else:
                     ctx.remove_class("active-pill")
-            subprocess.run(["pkill", "-u", str(os.getuid()), "-RTMIN+9", "waybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             run_bg(["notify-send", "-t", "2200", "Profil d'énergie", f"Activé : {label}"])
         else:
             run_bg(["notify-send", "-t", "3000", "Profil indisponible", f"Ce matériel ne supporte pas « {label} »."])

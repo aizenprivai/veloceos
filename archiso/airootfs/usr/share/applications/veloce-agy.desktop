@@ -2,7 +2,7 @@
 Type=Application
 Name=Google Antigravity
 Comment=Lancer ou installer Google Antigravity
-Exec=kitty -e /usr/local/bin/veloce-ai launch-agy-full
+Exec=/usr/local/bin/veloce-terminal -e /usr/local/bin/veloce-ai launch-agy-full
 Icon=applications-development
 Terminal=false
 Categories=Development;IDE;

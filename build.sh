@@ -3,7 +3,7 @@
 # VeloceOS 6.0 — AETHER · Arch Linux ISO Builder (Native Arch OR Docker/Podman)
 # Produces a bootable hybrid UEFI + Legacy BIOS ISO with:
 #   - VeloceOS AETHER Plymouth boot animation (Orbital Wing)
-#   - Hyprland 0.57+ (Lua) + Labwc fallback + Zsh + AI-first stack
+#   - KDE Plasma 6 (Wayland) + SDDM + Konsole + Dolphin + Zsh + AI-first stack
 #   - Live USB LUKS encrypted persistence + Offline Btrfs/Snapper PC installer
 #
 # Usage:

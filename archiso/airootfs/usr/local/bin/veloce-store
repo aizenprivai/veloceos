@@ -158,16 +158,16 @@ class StoreWindow(Gtk.Window):
 
     def install(self, kind, pkg, name):
         if kind == "cmd":
-            cmd = ["kitty", "-e", *pkg.split()]
+            cmd = ["/usr/local/bin/veloce-terminal", "-e", *pkg.split()]
         elif kind == "flatpak":
             cmd = [
-                "kitty", "--hold", "-e", "bash", "-c",
+                "/usr/local/bin/veloce-terminal", "--hold", "-e", "bash", "-c",
                 'printf "=== Installation de %s (Flathub) ===\\n" "$1"; flatpak install -y flathub -- "$2" && echo "Terminé ! Tu peux fermer cette fenêtre."',
                 "_", name, pkg,
             ]
         elif kind == "aur":
             cmd = [
-                "kitty", "--hold", "-e", "bash", "-c",
+                "/usr/local/bin/veloce-terminal", "--hold", "-e", "bash", "-c",
                 'printf "=== Installation de %s (AUR) ===\\n" "$1"; if ! command -v paru >/dev/null 2>&1; then /usr/local/bin/veloce-ai install-paru || exit 1; fi; paru -S --needed -- "$2" && echo "Terminé !"',
                 "_", name, pkg,
             ]
@@ -175,7 +175,7 @@ class StoreWindow(Gtk.Window):
             if not PKG_RE.match(pkg):
                 return
             cmd = [
-                "kitty", "--hold", "-e", "bash", "-c",
+                "/usr/local/bin/veloce-terminal", "--hold", "-e", "bash", "-c",
                 'printf "=== Installation de %s (pacman) ===\\n" "$1"; sudo pacman -Sy --needed -- "$2" && echo "Terminé ! Tu peux fermer cette fenêtre."',
                 "_", name, pkg,
             ]

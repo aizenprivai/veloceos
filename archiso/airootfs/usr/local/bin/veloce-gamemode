@@ -1,75 +1,78 @@
 #!/bin/sh
-# VeloceOS 6.0 — Game & Battery Performance Mode (`veloce game` / Super+G)
-# Uses Hyprland 0.57+ Lua `hyprctl eval 'hl.config(...)'`, $XDG_RUNTIME_DIR state, & proper French accents.
+# VeloceOS 6.0 — AETHER KDE Performance & Eco Mode (`veloce game` / Super+G)
+# Uses native KDE Plasma 6 KWin configuration + powerprofilesctl.
 
 STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}"
 STATE_FILE="${STATE_DIR}/veloce-gamemode-$(id -u).state"
-MY_UID="$(id -u)"
+
+reconfigure_kwin() {
+    for qdb in qdbus6 qdbus-qt6 qdbus; do
+        if command -v "$qdb" >/dev/null 2>&1; then
+            "$qdb" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+            break
+        fi
+    done
+}
 
 enable_boost() {
-    hyprctl eval 'hl.config({ animations = { enabled = false }, decoration = { rounding = 0, shadow = { enabled = false }, blur = { enabled = false } }, general = { gaps_in = 0, gaps_out = 0, border_size = 1 } })' >/dev/null 2>&1 || true
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+        kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0
+        kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
+        reconfigure_kwin
+    fi
+    if [ "${1:-game}" = "eco" ]; then
+        powerprofilesctl set power-saver >/dev/null 2>&1 || true
+    else
+        powerprofilesctl set performance >/dev/null 2>&1 || true
+    fi
     printf '%s\n' "${1:-game}" > "$STATE_FILE"
-    pkill -u "$MY_UID" -RTMIN+10 waybar 2>/dev/null || true
 }
 
 disable_boost() {
-    hyprctl reload >/dev/null 2>&1 || true
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+        kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0.65
+        kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
+        reconfigure_kwin
+    fi
+    powerprofilesctl set balanced >/dev/null 2>&1 || true
     rm -f "$STATE_FILE"
-    pkill -u "$MY_UID" -RTMIN+10 waybar 2>/dev/null || true
 }
 
 case "${1:-status}" in
     on)
         enable_boost game
-        notify-send -t 2200 -h string:x-canonical-private-synchronous:gm "Mode Boost FPS" "Flou et animations coupés (Super+G pour quitter)" 2>/dev/null || true
+        notify-send -t 2200 "Mode Boost FPS" "Flou et animations coupés · Profil Performance (Super+G pour quitter)" 2>/dev/null || true
         ;;
     off)
         disable_boost
-        notify-send -t 2000 -h string:x-canonical-private-synchronous:gm "Mode Nordic Obsidian" "Flou, ombres et animations restaurés" 2>/dev/null || true
+        notify-send -t 2000 "Mode AETHER KDE" "Verre givré et animations cinétiques restaurés" 2>/dev/null || true
         ;;
     toggle)
         if [ -f "$STATE_FILE" ]; then
             disable_boost
-            notify-send -t 2000 -h string:x-canonical-private-synchronous:gm "Mode Nordic Obsidian" "Flou, ombres et animations restaurés" 2>/dev/null || true
+            notify-send -t 2000 "Mode AETHER KDE" "Verre givré et animations cinétiques restaurés" 2>/dev/null || true
         else
             enable_boost game
-            notify-send -t 2200 -h string:x-canonical-private-synchronous:gm "Mode Boost FPS" "Flou et animations coupés pour performances max (Super+G pour quitter)" 2>/dev/null || true
+            notify-send -t 2200 "Mode Boost FPS" "Flou et animations coupés · Profil Performance (Super+G pour quitter)" 2>/dev/null || true
         fi
         ;;
     eco-on)
         [ -f "$STATE_FILE" ] || {
             enable_boost eco
-            notify-send -t 3000 -h string:x-canonical-private-synchronous:gm "Économie Batterie (<=20%)" "Flou et animations mis en pause pour prolonger l'autonomie" 2>/dev/null || true
+            notify-send -t 3000 "Économie Batterie (<=20%)" "Flou et animations mis en pause pour prolonger l'autonomie" 2>/dev/null || true
         }
         ;;
     eco-off)
         if [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE" 2>/dev/null)" = "eco" ]; then
             disable_boost
-            notify-send -t 2500 -h string:x-canonical-private-synchronous:gm "Secteur branché" "Mode Nordic Obsidian restauré" 2>/dev/null || true
-        fi
-        ;;
-    status-quiet)
-        if [ -f "$STATE_FILE" ]; then
-            MODE="$(cat "$STATE_FILE" 2>/dev/null || echo game)"
-            if [ "$MODE" = "eco" ]; then
-                echo '{"text": "Éco", "tooltip": "Mode Éco Batterie actif — Super+G pour restaurer", "class": "active"}'
-            else
-                echo '{"text": "Boost", "tooltip": "Mode Boost actif (flou/anim coupés) — Super+G pour quitter", "class": "active"}'
-            fi
-        else
-            echo '{"text": "", "class": "inactive"}'
+            notify-send -t 2500 "Secteur branché" "Mode AETHER KDE restauré" 2>/dev/null || true
         fi
         ;;
     status)
         if [ -f "$STATE_FILE" ]; then
-            MODE="$(cat "$STATE_FILE" 2>/dev/null || echo game)"
-            if [ "$MODE" = "eco" ]; then
-                echo '{"text": "󰌪", "tooltip": "Mode Éco Batterie actif — Cliquer ou Super+G", "class": "active"}'
-            else
-                echo '{"text": "󰓅 BOOST", "tooltip": "Mode Boost actif — Cliquer ou Super+G", "class": "active"}'
-            fi
+            cat "$STATE_FILE"
         else
-            echo '{"text": "󰓅", "tooltip": "Mode normal — Cliquer ou Super+G pour Mode Boost", "class": "inactive"}'
+            echo "normal"
         fi
         ;;
 esac

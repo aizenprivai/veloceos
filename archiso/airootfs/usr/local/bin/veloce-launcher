@@ -1,8 +1,10 @@
 #!/bin/sh
-# VeloceOS 6.0 — AETHER Launcher (Super tap / Alt+Space / Super+D)
-MY_UID="$(id -u)"
-if pgrep -u "$MY_UID" -x rofi >/dev/null 2>&1; then
-    pkill -u "$MY_UID" -x rofi
-    exit 0
-fi
-exec rofi -show drun -theme "$HOME/.config/rofi/veloce.rasi"
+# VeloceOS 6.0 — AETHER KDE Launcher / Command Palette Bridge
+# Triggers native KRunner (replaced by Veloce Command Palette in Milestone 5).
+
+for qdb in qdbus6 qdbus-qt6 qdbus; do
+    if command -v "$qdb" >/dev/null 2>&1; then
+        exec "$qdb" org.kde.krunner /App toggleDisplay
+    fi
+done
+exit 1

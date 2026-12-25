@@ -2,7 +2,7 @@
 # VeloceOS 6.0 — Instant Terminal AI Prompt (`veloce ask [-m model] <prompt>`)
 set -euo pipefail
 
-MODEL="${veloceos_LLM_MODEL:-}"
+MODEL="${VELOCEOS_LLM_MODEL:-}"
 if [ "${1:-}" = "-m" ] || [ "${1:-}" = "--model" ]; then
     MODEL="${2:-}"
     shift 2 || true
@@ -41,5 +41,5 @@ if [ -z "$MODEL" ]; then
     exit 1
 fi
 
-printf "\033[38;2;167;139;250m[%s]\033[0m\n" "$MODEL"
+printf "\033[38;2;27;69;196m[%s]\033[0m\n" "$MODEL"
 exec ollama run "$MODEL" "$PROMPT"

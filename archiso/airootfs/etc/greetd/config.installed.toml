@@ -1,7 +1,0 @@
-# VeloceOS 6.0 — AETHER · Installed PC greetd configuration
-[terminal]
-vt = 1
-
-[default_session]
-command = "tuigreet --time --remember --asterisks --greeting 'VeloceOS 6.0 — AETHER' --cmd /usr/local/bin/quick-session"
-user = "greeter"
