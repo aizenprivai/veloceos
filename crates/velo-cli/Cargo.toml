@@ -1,0 +1,18 @@
+[package]
+name = "velo-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "VeloceOS native unified CLI (`velo`) powered by veloce-core"
+
+[[bin]]
+name = "velo"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+serde_json = "1"
+veloce-core = { path = "../veloce-core" }
