@@ -7,3 +7,6 @@ build-work/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Rust workspace build artifacts
+/target
