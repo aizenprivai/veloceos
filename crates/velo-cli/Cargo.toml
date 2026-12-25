@@ -15,4 +15,5 @@ path = "src/main.rs"
 clap = { version = "4", features = ["derive"] }
 clap_complete = "4"
 serde_json = "1"
+veloce-apps = { path = "../veloce-apps" }
 veloce-core = { path = "../veloce-core" }

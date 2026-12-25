@@ -128,6 +128,7 @@ okular
 kate
 haruna
 kcolorchooser
+kdeconnect
 
 # --- Cross-Toolkit Theming, Fonts & Wayland Utilities ---
 wl-clipboard

@@ -195,6 +195,14 @@ enum Commands {
         json: bool,
     },
 
+    /// Launch or interact with VeloceOS native ecosystem apps
+    App {
+        /// App name: vault | sync | rescue | snapshot | hub | share | clipboard | connect | focus | studio
+        name: String,
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
     /// Manage Smart Workspaces profiles (list, status, switch)
     Workspace {
         /// Action: status | list | switch
@@ -289,6 +297,7 @@ fn dispatch(core: &mut VeloceCore, history: &CommandHistory, cmd: Commands) -> i
         }
         Commands::Ask { ai, question } => ask::handle_ask(core, &question.join(" "), ai),
         Commands::Diag { target, arg, json } => cmd_diag(&target, arg.as_deref(), json),
+        Commands::App { name, args } => cmd_app(core, &name, &args),
         Commands::Workspace { action, profile_id } => cmd_workspace(core, &action, profile_id.as_deref()),
         Commands::Bridge { action, args } => cmd_bridge(core, &action, &args),
         Commands::Completions { shell } => {
@@ -881,6 +890,173 @@ fn format_bytes(bytes: u64) -> String {
     }
 }
 
+fn cmd_app(core: &VeloceCore, name: &str, args: &[String]) -> i32 {
+    match name.to_lowercase().as_str() {
+        "vault" => {
+            let dir = veloce_apps::vault::default_vault_dir();
+            match veloce_apps::vault::VaultIndex::load(&dir) {
+                Ok(idx) => {
+                    style::header("VELOCE VAULT");
+                    style::kv("Vault Dir", &dir.display().to_string());
+                    style::kv("Protected Items", &idx.items.len().to_string());
+                    for item in &idx.items {
+                        println!("  - {} ({} B)", item.name, item.size_bytes);
+                    }
+                    0
+                }
+                Err(e) => {
+                    style::err(&e.to_string());
+                    1
+                }
+            }
+        }
+        "sync" => {
+            let path = veloce_apps::sync::SyncConfig::default_path();
+            match veloce_apps::sync::SyncConfig::load_from(&path) {
+                Ok(cfg) => {
+                    style::header("VELOCE SYNC");
+                    style::kv("Config", &path.display().to_string());
+                    style::kv("Targets", &cfg.targets.len().to_string());
+                    for t in &cfg.targets {
+                        println!("  - {} : {} -> {}", t.name, t.source.display(), t.destination);
+                    }
+                    0
+                }
+                Err(e) => {
+                    style::err(&e.to_string());
+                    1
+                }
+            }
+        }
+        "rescue" => {
+            style::header("VELOCE RESCUE");
+            for c in veloce_apps::rescue::run_rescue_checks() {
+                match c.status {
+                    veloce_apps::rescue::CheckStatus::Ok => style::ok(&format!("{}: {}", c.name, c.detail)),
+                    veloce_apps::rescue::CheckStatus::Warning => style::warn(&format!("{}: {}", c.name, c.detail)),
+                    veloce_apps::rescue::CheckStatus::Critical => style::err(&format!("{}: {}", c.name, c.detail)),
+                }
+                if let Some(ref rem) = c.remedy {
+                    println!("      {}↳ {}{}", style::STONE, rem, style::RESET);
+                }
+            }
+            0
+        }
+        "snapshot" => run_passthrough("/usr/local/bin/veloce-snapshot", args),
+        "hub" => {
+            let q = args.join(" ");
+            style::header("VELOCE HUB");
+            let hits = veloce_apps::hub::search_installed(core, &q);
+            style::kv("Matched Apps", &hits.len().to_string());
+            for sc in hits.into_iter().take(10) {
+                println!("  - {:<24} [{}]", sc.app.name, sc.app.id);
+            }
+            0
+        }
+        "share" => {
+            let Some(file) = args.first() else {
+                style::err("Usage: velo app share <file-path> [port]");
+                return 1;
+            };
+            let port: u16 = args.get(1).and_then(|p| p.parse().ok()).unwrap_or(8765);
+            match veloce_apps::share::serve_file_once_or_loop(std::path::Path::new(file), port, None) {
+                Ok(()) => 0,
+                Err(e) => {
+                    style::err(&e.to_string());
+                    1
+                }
+            }
+        }
+        "clipboard" => {
+            let path = veloce_apps::clipboard::ClipboardStore::default_path();
+            match veloce_apps::clipboard::ClipboardStore::load_from(&path) {
+                Ok(mut store) => {
+                    if args.first().map(String::as_str) == Some("pin") && args.len() >= 3 {
+                        let pin = store.add_pin(&args[1], args[2..].join(" "));
+                        let _ = store.save_to(&path);
+                        style::ok(&format!("Pinned '{}' ({})", pin.label, pin.id));
+                        return 0;
+                    }
+                    style::header("VELOCE CLIPBOARD");
+                    style::kv("Pinned Snippets", &store.pins.len().to_string());
+                    for p in &store.pins {
+                        println!("  - [{}] {} : {}", p.id, p.label, p.content);
+                    }
+                    0
+                }
+                Err(e) => {
+                    style::err(&e.to_string());
+                    1
+                }
+            }
+        }
+        "connect" => match veloce_apps::connect::list_devices() {
+            Ok(out) => {
+                style::header("VELOCE CONNECT (KDE Connect)");
+                print!("{out}");
+                0
+            }
+            Err(e) => {
+                style::warn(&format!("KDE Connect unavailable on this host: {e}"));
+                0
+            }
+        },
+        "focus" => {
+            let path = veloce_apps::focus::FocusState::default_path();
+            let mut st = veloce_apps::focus::FocusState::load_from(&path).unwrap_or_default();
+            match args.first().map(String::as_str).unwrap_or("status") {
+                "start" => {
+                    let mins: u32 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(25);
+                    let label = if args.len() > 2 { args[2..].join(" ") } else { "Focus".to_string() };
+                    let s = st.start(label, mins);
+                    let _ = st.save_to(&path);
+                    style::ok(&format!("Focus session started: '{}' ({} min)", s.label, s.duration_minutes));
+                }
+                "stop" => {
+                    if let Some(s) = st.stop(true) {
+                        let _ = st.save_to(&path);
+                        style::ok(&format!("Focus session completed: '{}' (total: {})", s.label, st.completed_sessions));
+                    } else {
+                        style::warn("No active focus session.");
+                    }
+                }
+                _ => {
+                    style::header("VELOCE FOCUS");
+                    style::kv("Completed", &st.completed_sessions.to_string());
+                    if let Some(ref cur) = st.current {
+                        style::kv("Active", &format!("{} ({} min)", cur.label, cur.duration_minutes));
+                    } else {
+                        style::kv("Active", "none (start with: velo app focus start 25)");
+                    }
+                }
+            }
+            0
+        }
+        "studio" => {
+            let summary = veloce_apps::studio::StudioSummary::from_core(core);
+            if args.iter().any(|a| a == "--json") {
+                println!("{}", serde_json::to_string_pretty(&summary).unwrap_or_default());
+                return 0;
+            }
+            style::header("VELOCE STUDIO");
+            style::kv("Theme", &format!("{} ({})", summary.theme_name, summary.color_scheme));
+            style::kv("Palette", &format!("{} · {} · {}", summary.egyptian_blue, summary.stone_surface, summary.scarlet_accent));
+            style::kv("Frosted Blur", if summary.blur_enabled { "enabled" } else { "disabled" });
+            style::kv("Animations", &summary.animation_mode);
+            style::kv("Performance", &summary.performance_profile);
+            style::kv("Workspace", &summary.active_workspace);
+            style::kv("Aliases", &summary.alias_count.to_string());
+            0
+        }
+        other => {
+            style::err(&format!(
+                "Unknown Veloce app '{other}' (available: vault, sync, rescue, snapshot, hub, share, clipboard, connect, focus, studio)"
+            ));
+            1
+        }
+    }
+}
+
 fn cmd_workspace(core: &mut VeloceCore, action: &str, profile_id: Option<&str>) -> i32 {
     match action {
         "status" => {
@@ -1071,6 +1247,7 @@ fn summarize_command(cmd: &Commands) -> (String, Vec<String>) {
         Commands::Alias { action, .. } => ("alias".into(), vec![action.clone()]),
         Commands::Ask { question, .. } => ("ask".into(), question.clone()),
         Commands::Diag { target, .. } => ("diag".into(), vec![target.clone()]),
+        Commands::App { name, .. } => ("app".into(), vec![name.clone()]),
         Commands::Workspace { action, .. } => ("workspace".into(), vec![action.clone()]),
         Commands::Bridge { .. } => ("completions".into(), vec![]),
         Commands::Completions { .. } => ("completions".into(), vec![]),

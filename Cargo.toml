@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/veloce-core",
+    "crates/veloce-apps",
     "crates/velo-cli",
 ]
 

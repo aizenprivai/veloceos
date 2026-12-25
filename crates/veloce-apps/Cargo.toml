@@ -1,0 +1,18 @@
+[package]
+name = "veloce-apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "VeloceOS Application Ecosystem — Vault, Sync, Rescue, Snapshot, Hub, Share, Clipboard, Connect, Focus, Studio"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+veloce-core = { path = "../veloce-core" }
+
+[dev-dependencies]
+tempfile = "3"

@@ -669,6 +669,19 @@ dependencies = [
  "clap",
  "clap_complete",
  "serde_json",
+ "veloce-apps",
+ "veloce-core",
+]
+
+[[package]]
+name = "veloce-apps"
+version = "6.0.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml",
  "veloce-core",
 ]
 
