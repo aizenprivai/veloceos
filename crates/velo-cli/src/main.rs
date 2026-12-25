@@ -182,6 +182,22 @@ enum Commands {
         question: Vec<String>,
     },
 
+    /// Manage Smart Workspaces profiles (list, status, switch)
+    Workspace {
+        /// Action: status | list | switch
+        #[arg(default_value = "status")]
+        action: String,
+        profile_id: Option<String>,
+    },
+
+    /// Machine-readable JSON bridge for Veloce Command Palette, Center, Overlay & Settings
+    Bridge {
+        /// Action: search | state
+        action: String,
+        #[arg(trailing_var_arg = true)]
+        args: Vec<String>,
+    },
+
     /// Generate shell completion scripts (zsh, bash, fish)
     Completions { shell: Shell },
 }
@@ -259,6 +275,8 @@ fn dispatch(core: &mut VeloceCore, history: &CommandHistory, cmd: Commands) -> i
             cmd_alias(core, &action, name.as_deref(), target.as_deref())
         }
         Commands::Ask { ai, question } => ask::handle_ask(core, &question.join(" "), ai),
+        Commands::Workspace { action, profile_id } => cmd_workspace(core, &action, profile_id.as_deref()),
+        Commands::Bridge { action, args } => cmd_bridge(core, &action, &args),
         Commands::Completions { shell } => {
             let mut cmd = Cli::command();
             generate(shell, &mut cmd, "velo", &mut io::stdout());
@@ -715,6 +733,149 @@ fn cmd_alias(core: &mut VeloceCore, action: &str, name: Option<&str>, target: Op
     }
 }
 
+fn cmd_workspace(core: &mut VeloceCore, action: &str, profile_id: Option<&str>) -> i32 {
+    match action {
+        "status" => {
+            style::header("SMART WORKSPACES");
+            style::kv("Active Profile", &core.config.workspaces.active_profile);
+            style::kv(
+                "Auto Organize",
+                if core.config.workspaces.auto_organize { "enabled" } else { "disabled" },
+            );
+            0
+        }
+        "list" => {
+            style::header("SMART WORKSPACES PROFILES");
+            for p in &core.config.workspaces.profiles {
+                let active = if p.id == core.config.workspaces.active_profile { " (active)" } else { "" };
+                style::kv(
+                    &format!("{}{active}", p.id),
+                    &format!("{} · perf={}", p.name, p.performance_profile),
+                );
+            }
+            0
+        }
+        "switch" => {
+            let Some(target) = profile_id else {
+                style::err("Usage: velo workspace switch <general|development|gaming|productivity>");
+                return 1;
+            };
+            let Some(profile) = core
+                .config
+                .workspaces
+                .profiles
+                .iter()
+                .find(|p| p.id.eq_ignore_ascii_case(target))
+                .cloned()
+            else {
+                style::err(&format!("Unknown workspace profile '{target}'."));
+                return 1;
+            };
+            core.config.workspaces.active_profile = profile.id.clone();
+            core.config.performance.profile = profile.performance_profile;
+            let _ = core.config.save();
+            let _ = apply_performance_profile(
+                profile.performance_profile,
+                core.config.performance.adaptive_animations,
+            );
+            let _ = core.events.publish(VeloceEventKind::WorkspaceProfileChanged {
+                profile_id: profile.id.clone(),
+            });
+            style::ok(&format!(
+                "Switched workspace to '{}' (performance profile: {})",
+                profile.name, profile.performance_profile
+            ));
+            0
+        }
+        other => {
+            style::err(&format!("Unknown workspace action '{other}' (expected: status, list, switch)"));
+            1
+        }
+    }
+}
+
+fn cmd_bridge(core: &VeloceCore, action: &str, args: &[String]) -> i32 {
+    match action {
+        "search" => {
+            let query = args.join(" ");
+            let mut items = Vec::new();
+
+            if let Some(val) = veloce_core::calc::evaluate_math(&query) {
+                let formatted = if (val.fract()).abs() < 1e-9 {
+                    format!("{}", val as i64)
+                } else {
+                    format!("{val:.4}")
+                };
+                items.push(serde_json::json!({
+                    "kind": "calc",
+                    "id": formatted,
+                    "title": format!("= {formatted}"),
+                    "subtitle": format!("Calculation: {query}"),
+                    "exec": ""
+                }));
+            }
+
+            let apps = core.discover_apps();
+            for sc in search_apps(&query, &apps, &core.config.aliases, &core.config.recent_apps)
+                .into_iter()
+                .take(6)
+            {
+                items.push(serde_json::json!({
+                    "kind": "app",
+                    "id": sc.app.id,
+                    "title": sc.app.name,
+                    "subtitle": sc.app.comment.unwrap_or_else(|| sc.app.exec.clone()),
+                    "exec": format!("velo launch {}", sc.app.id)
+                }));
+            }
+
+            for c in core.registry.search(&query).into_iter().take(5) {
+                items.push(serde_json::json!({
+                    "kind": "command",
+                    "id": c.name,
+                    "title": format!("velo {}", c.name),
+                    "subtitle": c.summary,
+                    "exec": c.usage
+                }));
+            }
+
+            for p in &core.config.workspaces.profiles {
+                if query.is_empty()
+                    || p.name.to_lowercase().contains(&query.to_lowercase())
+                    || p.id.to_lowercase().contains(&query.to_lowercase())
+                    || "workspace".contains(&query.to_lowercase())
+                {
+                    items.push(serde_json::json!({
+                        "kind": "workspace",
+                        "id": p.id,
+                        "title": format!("Workspace: {}", p.name),
+                        "subtitle": format!("Profile: {}", p.performance_profile),
+                        "exec": format!("velo workspace switch {}", p.id)
+                    }));
+                }
+            }
+
+            println!("{}", serde_json::to_string(&items).unwrap_or_else(|_| "[]".to_string()));
+            0
+        }
+        "state" => {
+            let snap = core.system_snapshot();
+            let payload = serde_json::json!({
+                "identity": core.identity,
+                "config": core.config,
+                "telemetry": snap,
+                "tokens": core.tokens,
+            });
+            println!("{}", serde_json::to_string(&payload).unwrap_or_else(|_| "{}".to_string()));
+            0
+        }
+        _ => {
+            eprintln!("Usage: velo bridge <search <query>|state>");
+            1
+        }
+    }
+}
+
 fn run_passthrough(program: &str, args: &[String]) -> i32 {
     match Command::new(program).args(args).status() {
         Ok(s) => s.code().unwrap_or(0),
@@ -761,6 +922,8 @@ fn summarize_command(cmd: &Commands) -> (String, Vec<String>) {
         Commands::Desktop { action, .. } => ("desktop".into(), vec![action.clone()]),
         Commands::Alias { action, .. } => ("alias".into(), vec![action.clone()]),
         Commands::Ask { question, .. } => ("ask".into(), question.clone()),
+        Commands::Workspace { action, .. } => ("workspace".into(), vec![action.clone()]),
+        Commands::Bridge { .. } => ("completions".into(), vec![]),
         Commands::Completions { .. } => ("completions".into(), vec![]),
     }
 }

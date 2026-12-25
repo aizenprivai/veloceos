@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Veloce Center
+Comment=Unified Quick Settings and Notifications hub
+Exec=/usr/local/bin/veloce-center
+Icon=/usr/share/veloceos/logo.svg
+Categories=System;Settings;
+NoDisplay=true

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Veloce Overlay
+Comment=Top-center dynamic contextual HUD pill
+Exec=/usr/local/bin/veloce-overlay
+Icon=/usr/share/veloceos/logo.svg
+Categories=System;Utility;
+NoDisplay=true

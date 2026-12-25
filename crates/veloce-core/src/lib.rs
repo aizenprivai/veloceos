@@ -1,4 +1,5 @@
 pub mod apps;
+pub mod calc;
 pub mod commands;
 pub mod config;
 pub mod error;
@@ -207,5 +208,15 @@ mod tests {
         assert_eq!(received.lock().unwrap().len(), 1);
         let raw = fs::read_to_string(&log_path).unwrap();
         assert!(raw.contains("performance_profile_changed"));
+    }
+
+    #[test]
+    fn math_evaluator_handles_expressions_safely() {
+        assert_eq!(calc::evaluate_math("2 + 3 * 4"), Some(14.0));
+        assert_eq!(calc::evaluate_math("(24 - 4) / 5"), Some(4.0));
+        assert_eq!(calc::evaluate_math("-10 + 2.5"), Some(-7.5));
+        assert_eq!(calc::evaluate_math("10 / 0"), None);
+        assert_eq!(calc::evaluate_math("firefox"), None);
+        assert_eq!(calc::evaluate_math("2026"), None);
     }
 }

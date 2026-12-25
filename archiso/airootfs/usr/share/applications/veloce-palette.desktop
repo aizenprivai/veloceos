@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Veloce Command Palette
+Comment=Unified frosted-glass launcher for apps, velo commands, settings and calculations
+Exec=/usr/local/bin/veloce-palette
+Icon=/usr/share/veloceos/logo.svg
+Categories=System;Utility;
+NoDisplay=true

@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;application/octet-stream;
+Actions=openKonsole;openCode;veloceSnapshot;
+X-KDE-Submenu=VeloceOS Explorer
+Icon=/usr/share/veloceos/logo.svg
+
+[Desktop Action openKonsole]
+Name=Ouvrir dans Konsole (AETHER)
+Icon=utilities-terminal
+Exec=konsole --workdir %f
+
+[Desktop Action openCode]
+Name=Ouvrir dans VS Code
+Icon=visual-studio-code
+Exec=code %f
+
+[Desktop Action veloceSnapshot]
+Name=Créer un snapshot Btrfs (VeloceOS)
+Icon=document-save
+Exec=/usr/local/bin/veloce-terminal --hold -e /usr/local/bin/veloce-snapshot create "Explorer manual snapshot"
