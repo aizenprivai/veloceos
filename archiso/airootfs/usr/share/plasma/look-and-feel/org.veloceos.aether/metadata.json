@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "dev@veloceos.local",
+        "Name": "VeloceOS Team"
+      }
+    ],
+    "Description": "VeloceOS 6.0 AETHER Glassmorphism Global Theme (Egyptian Blue, Stone Blue, Scarlet)",
+    "Id": "org.veloceos.aether",
+    "License": "MIT",
+    "Name": "VeloceOS AETHER",
+    "Version": "6.0.0",
+    "Website": "https://aizenprivai.github.io/veloceos/"
+  },
+  "X-Plasma-APIVersion": "2"
+}

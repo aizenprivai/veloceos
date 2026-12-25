@@ -1,0 +1,18 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "dev@veloceos.local",
+        "Name": "VeloceOS Team"
+      }
+    ],
+    "Category": "Plasma Theme",
+    "Description": "VeloceOS 6.0 AETHER Frosted Glassmorphism Plasma 6 Theme",
+    "Id": "veloce-aether",
+    "License": "MIT",
+    "Name": "VeloceOS AETHER",
+    "Version": "6.0.0",
+    "Website": "https://aizenprivai.github.io/veloceos/"
+  },
+  "X-Plasma-API": "6.0"
+}

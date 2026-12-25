@@ -1,2 +1,41 @@
-/* VeloceOS 6.0 — GTK3 Neural Obsidian Accent */
-headerbar { border-bottom: 1px solid rgba(158, 192, 230, 0.20); }
+/* VeloceOS 6.0 — AETHER Glassmorphism GTK3 Harmonization */
+@import url("file:///usr/share/veloceos/aether-tokens.css");
+
+window, .background {
+    background-color: @aether_surface;
+    color: @aether_text_primary;
+}
+
+headerbar {
+    background-color: @aether_glass_panel;
+    color: @aether_text_primary;
+    border-bottom: 1px solid @aether_glass_rim;
+}
+
+popover, menu {
+    background-color: @aether_glass_overlay;
+    border: 1px solid @aether_glass_rim;
+    border-radius: 14px;
+}
+
+button {
+    border-radius: 8px;
+}
+
+button.suggested-action {
+    background-color: @aether_egyptian;
+    color: @aether_text_primary;
+}
+
+button.suggested-action:hover {
+    background-color: @aether_egyptian_hi;
+}
+
+button.destructive-action {
+    background-color: @aether_scarlet;
+    color: @aether_text_primary;
+}
+
+entry:focus, *:focus {
+    outline-color: @aether_egyptian;
+}

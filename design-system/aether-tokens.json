@@ -1,0 +1,83 @@
+{
+  "$schema": "https://veloceos.org/schemas/design-tokens.v1.json",
+  "meta": {
+    "name": "VeloceOS AETHER Glassmorphism",
+    "version": "6.0.0",
+    "direction": "Frosted glassmorphism (macOS-inspired) + kinetic motion"
+  },
+  "colors": {
+    "brand": {
+      "egyptian": "#1034A6",
+      "egyptian_hi": "#1B45C4"
+    },
+    "surface": {
+      "void": "#080B12",
+      "base": "#0E1523",
+      "elevated": "#141F33",
+      "stone_deep": "#1B273B",
+      "stone": "#2D4363",
+      "stone_mid_light": "#4E6785",
+      "stone_light": "#5E7A99"
+    },
+    "accent": {
+      "scarlet": "#E62E2D",
+      "scarlet_hi": "#F24443"
+    },
+    "text": {
+      "primary": "#EEF2F8",
+      "secondary": "#DCE4F0",
+      "muted": "#5E7A99"
+    },
+    "status": {
+      "success": "#38B28E",
+      "warning": "#E5A93C",
+      "error": "#E62E2D"
+    }
+  },
+  "glass": {
+    "panel_opacity": 0.72,
+    "overlay_opacity": 0.78,
+    "titlebar_opacity": 0.84,
+    "konsole_opacity": 0.90,
+    "blur_strength": 10,
+    "blur_noise": 2,
+    "rim_rgba": "rgba(94, 122, 153, 0.22)",
+    "active_rim_rgba": "rgba(16, 52, 166, 0.85)",
+    "shadow_rgba": "rgba(4, 6, 12, 0.55)"
+  },
+  "radii": {
+    "control": 8,
+    "window": 12,
+    "card": 14,
+    "dock": 16,
+    "pill": 999
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 20,
+    "xxl": 24,
+    "xxxl": 32
+  },
+  "typography": {
+    "ui_family": "Inter",
+    "ui_size_pt": 10,
+    "mono_family": "JetBrainsMono Nerd Font",
+    "mono_size_pt": 11
+  },
+  "icons": {
+    "theme": "Papirus-Dark",
+    "emblem": "/usr/share/veloceos/logo.svg"
+  },
+  "motion": {
+    "kde_duration_factor": 0.65,
+    "micro_ms": 130,
+    "window_ms": 160,
+    "overlay_ms": 150,
+    "workspace_ms": 170,
+    "easing_standard": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "easing_spring": "cubic-bezier(0.18, 1.04, 0.32, 1)"
+  }
+}

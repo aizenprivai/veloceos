@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=VeloceOS AETHER
+Description=VeloceOS 6.0 AETHER Frosted Glassmorphism Login Theme (macOS-inspired)
+Author=VeloceOS Team
+Copyright=(c) 2026 VeloceOS
+License=MIT
+Type=sddm-theme
+Version=6.0.0
+Website=https://aizenprivai.github.io/veloceos/
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=veloce-aether
+Theme-API=2.0
+QtVersion=6

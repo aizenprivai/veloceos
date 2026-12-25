@@ -1,21 +1,29 @@
 /* ============================================================================
- * VeloceOS 6.0 — AETHER Centralized Design Tokens (GTK3 / Waybar / SwayNC)
- * Strict 3-Color Palette:
- *   - Egyptian Blue : #1034A6 (Primary identity & active focus)
- *   - Stone Blue    : #080B12 .. #5E7A99 (Surfaces, panels & quiet hierarchy)
- *   - Scarlet Red   : #E62E2D (Singular loud accent — strategic focal use only)
+ * VeloceOS 6.0 — AETHER Glassmorphism Design Tokens (Auto-generated)
+ * Source: design-system/aether-tokens.json
+ * Official Palette:
+ *   - Egyptian Blue : #1034A6 / #1B45C4
+ *   - Stone Blue    : #080B12 .. #5E7A99
+ *   - Scarlet       : #E62E2D / #F24443
+ *   - Semantic      : Success #38B28E · Warning #E5A93C · Error #E62E2D
  * ============================================================================ */
 
-@define-color aether_void          #080B12;
-@define-color aether_surface       #0E1523;
-@define-color aether_surface_hi    #141F33;
-@define-color aether_stone_deep    #1B273B;
-@define-color aether_stone         #2D4363;
-@define-color aether_stone_light   #5E7A99;
-@define-color aether_egyptian      #1034A6;
-@define-color aether_egyptian_hi   #1B45C4;
-@define-color aether_scarlet       #E62E2D;
-@define-color aether_scarlet_hi    #F24443;
-@define-color aether_text_primary  #EEF2F8;
+@define-color aether_void           #080B12;
+@define-color aether_surface        #0E1523;
+@define-color aether_surface_hi     #141F33;
+@define-color aether_stone_deep     #1B273B;
+@define-color aether_stone          #2D4363;
+@define-color aether_stone_light    #5E7A99;
+@define-color aether_egyptian       #1034A6;
+@define-color aether_egyptian_hi    #1B45C4;
+@define-color aether_scarlet        #E62E2D;
+@define-color aether_scarlet_hi     #F24443;
+@define-color aether_text_primary   #EEF2F8;
 @define-color aether_text_secondary #DCE4F0;
-@define-color aether_text_muted    #5E7A99;
+@define-color aether_text_muted     #5E7A99;
+@define-color aether_success        #38B28E;
+@define-color aether_warning        #E5A93C;
+@define-color aether_error          #E62E2D;
+@define-color aether_glass_panel    rgba(14, 21, 35, 0.72);
+@define-color aether_glass_overlay  rgba(20, 31, 51, 0.78);
+@define-color aether_glass_rim      rgba(94, 122, 153, 0.22);

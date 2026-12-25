@@ -1,5 +1,5 @@
 [General]
-ColorScheme=BreezeDark
+ColorScheme=VeloceAETHER
 AccentColor=16,52,166
 TerminalApplication=konsole
 TerminalService=org.kde.konsole.desktop
@@ -14,7 +14,7 @@ Theme=Papirus-Dark
 
 [KDE]
 AnimationDurationFactor=0.65
-LookAndFeelPackage=org.kde.breezedark.desktop
+LookAndFeelPackage=org.veloceos.aether
 SingleClick=false
 
 [WM]

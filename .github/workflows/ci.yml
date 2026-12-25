@@ -41,6 +41,9 @@ jobs:
           desktop-file-validate archiso/airootfs/usr/share/applications/*.desktop
           desktop-file-validate archiso/airootfs/etc/skel/.config/autostart/*.desktop
 
+      - name: Verify centralized AETHER design tokens sync
+        run: python3 design-system/generate_tokens.py --check
+
       - name: Validate KDE Plasma 6 configs, SDDM, JSONC, Plymouth & archiso integrity
         run: |
           python3 - <<'PY'
@@ -62,10 +65,17 @@ jobs:
               "archiso/airootfs/etc/skel/.config/kxkbrc",
               "archiso/airootfs/etc/skel/.config/dolphinrc",
               "archiso/airootfs/etc/skel/.config/konsolerc",
+              "archiso/airootfs/etc/skel/.config/plasmarc",
               "archiso/airootfs/etc/skel/.config/kscreenlockerrc",
               "archiso/airootfs/etc/skel/.config/kglobalshortcutsrc",
               "archiso/airootfs/etc/skel/.local/share/konsole/VeloceAETHER.profile",
               "archiso/airootfs/etc/skel/.local/share/konsole/VeloceAETHER.colorscheme",
+              "archiso/airootfs/usr/share/color-schemes/VeloceAETHER.colors",
+              "archiso/airootfs/usr/share/plasma/desktoptheme/veloce-aether/colors",
+              "archiso/airootfs/usr/share/plasma/desktoptheme/veloce-aether/plasmarc",
+              "archiso/airootfs/usr/share/plasma/look-and-feel/org.veloceos.aether/contents/defaults",
+              "archiso/airootfs/usr/share/sddm/themes/veloce-aether/theme.conf",
+              "archiso/airootfs/usr/share/sddm/themes/veloce-aether/metadata.desktop",
           )
           for path in kde_inis:
               assert os.path.isfile(path), f"Missing KDE/SDDM config: {path}"
