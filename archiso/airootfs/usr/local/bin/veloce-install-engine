@@ -147,9 +147,53 @@ def find_squashfs() -> str:
 
 def find_kernel_dir() -> str:
     for d in ("/run/archiso/bootmnt/arch/boot/x86_64", "/boot"):
-        if os.path.isfile(os.path.join(d, "vmlinuz-linux")):
+        if os.path.isfile(os.path.join(d, "vmlinuz-linux")) or os.path.isfile(os.path.join(d, "vmlinuz-linux-lts")):
             return d
     return ""
+
+
+def install_target_kernels(target_mnt: str) -> list:
+    """Restore /boot/vmlinuz-<pkgbase> from target /usr/lib/modules/*/vmlinuz (Arch alpm source),
+    with fallback to live bootmnt / live /boot when copytoram did not unmount bootmnt."""
+    boot_dir = os.path.join(target_mnt, "boot")
+    os.makedirs(boot_dir, exist_ok=True)
+    found = []
+
+    # 1. Primary source: /usr/lib/modules/<kver>/vmlinuz + pkgbase (always inside airootfs.sfs,
+    #    works even when archiso copytoram=auto/y unmounts /run/archiso/bootmnt)
+    modules_root = os.path.join(target_mnt, "usr", "lib", "modules")
+    if os.path.isdir(modules_root):
+        for entry in sorted(os.listdir(modules_root)):
+            mod_dir = os.path.join(modules_root, entry)
+            vmlinuz_src = os.path.join(mod_dir, "vmlinuz")
+            pkgbase_file = os.path.join(mod_dir, "pkgbase")
+            if not (os.path.isfile(vmlinuz_src) and os.path.isfile(pkgbase_file)):
+                continue
+            with open(pkgbase_file, encoding="utf-8") as f:
+                pkgbase = f.read().strip()
+            if not re.match(r"^[a-zA-Z0-9._+-]+$", pkgbase):
+                continue
+            dst_k = os.path.join(boot_dir, f"vmlinuz-{pkgbase}")
+            shutil.copy2(vmlinuz_src, dst_k)
+            if pkgbase not in found:
+                found.append(pkgbase)
+
+    # 2. Fallback: live archiso bootmnt or live /boot (for any expected kernel not yet restored)
+    kdir = find_kernel_dir()
+    for kpkg in ("linux", "linux-lts"):
+        dst_k = os.path.join(boot_dir, f"vmlinuz-{kpkg}")
+        if not os.path.isfile(dst_k) and kdir:
+            src_k = os.path.join(kdir, f"vmlinuz-{kpkg}")
+            if os.path.isfile(src_k):
+                shutil.copy2(src_k, dst_k)
+        if os.path.isfile(dst_k) and kpkg not in found:
+            found.append(kpkg)
+
+    if not found:
+        raise RuntimeError(
+            "Aucun noyau Linux (vmlinuz-*) trouve dans /usr/lib/modules ni /run/archiso/bootmnt."
+        )
+    return found
 
 
 def get_uuid(dev: str) -> str:
@@ -177,9 +221,12 @@ def validate_config(cfg: dict):
 def cleanup_mounts(luks_opened: bool):
     for fs in ("sys/firmware/efi/efivars", "dev/pts", "dev", "proc", "sys", "run"):
         mp = os.path.join(TARGET_MNT, fs)
-        run(["umount", "-lf", mp], check=False)
-    run(["umount", "-R", "-l", TARGET_MNT], check=False)
-    run(["umount", "-lf", SQUASH_MNT], check=False)
+        if os.path.ismount(mp):
+            run(["umount", "-lf", mp], check=False)
+    if os.path.ismount(TARGET_MNT):
+        run(["umount", "-R", "-l", TARGET_MNT], check=False)
+    if os.path.ismount(SQUASH_MNT):
+        run(["umount", "-lf", SQUASH_MNT], check=False)
     if luks_opened:
         run(["cryptsetup", "close", MAPPER_NAME], check=False)
 
@@ -317,14 +364,8 @@ def install(cfg: dict):
         ])
         run(["umount", SQUASH_MNT])
 
-        # Copy vmlinuz kernels from bootmnt into target /boot if needed
-        kdir = find_kernel_dir()
-        if kdir:
-            for kname in ("vmlinuz-linux", "vmlinuz-linux-lts"):
-                src_k = os.path.join(kdir, kname)
-                dst_k = os.path.join(TARGET_MNT, "boot", kname)
-                if os.path.isfile(src_k) and not os.path.isfile(dst_k):
-                    shutil.copy2(src_k, dst_k)
+        # Restore vmlinuz kernels into target /boot (from /usr/lib/modules/*/vmlinuz, with bootmnt fallback)
+        installed_kernels = install_target_kernels(TARGET_MNT)
 
         # [3/6] fstab, Locale, Keyboard, Hostname & Live Hardening
         emit(60, "[3/6] Generation de fstab, clavier, fuseau horaire et securisation...")
@@ -424,8 +465,15 @@ def install(cfg: dict):
                 'COMPRESSION="zstd"\n'
             )
 
+        preset_dir = os.path.join(TARGET_MNT, "etc", "mkinitcpio.d")
+        os.makedirs(preset_dir, exist_ok=True)
         for kpkg in ("linux", "linux-lts"):
-            preset_path = os.path.join(TARGET_MNT, "etc", "mkinitcpio.d", f"{kpkg}.preset")
+            if kpkg not in installed_kernels:
+                stale_preset = os.path.join(preset_dir, f"{kpkg}.preset")
+                if os.path.lexists(stale_preset):
+                    os.unlink(stale_preset)
+        for kpkg in installed_kernels:
+            preset_path = os.path.join(preset_dir, f"{kpkg}.preset")
             with open(preset_path, "w", encoding="utf-8") as f:
                 f.write(
                     f'ALL_kver="/boot/vmlinuz-{kpkg}"\n'
